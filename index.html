@@ -39,7 +39,9 @@ canvas{display:block;width:100%;height:100%}
 .ptop h3{margin:0 0 4px;font-size:16px;color:#ffd27a;text-align:center}.ptop h3 small{display:block;font:400 11px Cairo,sans-serif;color:#9fe3c9}
 .ptop li{display:flex;justify-content:space-between;gap:6px;padding:2px 0}.ptop li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptop li small{display:block;opacity:.75;font-size:11px}.ptop li b{color:#ffd27a}.ptop li.me{color:#ffd27a}
 .chips button{min-height:36px;padding:4px 14px;font-size:15px;background:rgba(40,25,15,.78);color:#fff6e6;border:1px solid rgba(255,246,230,.55)}
-#pname{font:700 18px Cairo,sans-serif;width:min(100%,280px);min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 14px;margin:0 0 12px;text-align:center;background:#fff6e6;color:#3b1f12;touch-action:manipulation}
+#prow{display:flex;gap:8px;justify-content:center;margin:0 0 12px}#prow[hidden]{display:none}
+#ppin{font:700 18px Cairo,sans-serif;width:110px;min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 8px;text-align:center;background:#fff6e6;color:#3b1f12;letter-spacing:4px}
+#pname{font:700 18px Cairo,sans-serif;width:min(100%,200px);min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 14px;margin:0;text-align:center;background:#fff6e6;color:#3b1f12;touch-action:manipulation}
 .ov{overflow:auto}
 .ovbs .alt{background:transparent;color:#fff6e6;border:2px solid rgba(255,246,230,.7)}
 html,body,.stage,canvas{touch-action:none}
@@ -77,7 +79,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <div class="hud"><span>الأرواح <b id="hl"></b></span><span>اللبان <b id="hg"></b></span><span>النقاط <b id="hs"></b></span><span>الوقت <b id="ht"></b></span><span id="hn"></span><span id="hp"></span></div>
 <div class="tools" dir="rtl"><button id="pz" type="button">إيقاف</button><button id="mus" type="button">الموسيقى</button><button id="snd" type="button">المؤثرات</button></div>
 <div class="pad" dir="ltr"><span><button id="bl" type="button" aria-label="يسار">&#9664;&#xFE0E;</button><button id="br" type="button" aria-label="يمين">&#9654;&#xFE0E;</button></span><button id="bj" class="j" type="button">قفز</button></div>
-<div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><input id="pname" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" aria-label="اسم اللاعب" hidden><div id="pchips" class="chips" hidden></div><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div><ol id="ptop" class="ptop" hidden></ol></div>
+<div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><div id="prow" hidden><input id="pname" type="text" maxlength="16" placeholder="اسمك" autocomplete="off" aria-label="اسم اللاعب"><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="الرمز" autocomplete="off" aria-label="الرمز السري من ٤ أرقام"></div><div id="pchips" class="chips" hidden></div><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div><ol id="ptop" class="ptop" hidden></ol></div>
 <span id="best" hidden></span>
 <div class="rot"><div><b>رحلة اللبان</b>أدِر هاتفك بالعرض لتبدأ اللعب</div></div>
 </div>
@@ -196,13 +198,17 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.close
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // saved progress
 let player='';try{player=localStorage.getItem('luban-last')||''}catch(e){}
-const sk=()=>'luban-save:'+player,pname=$('pname'),pchips=$('pchips'),ptop=$('ptop');
+const sk=()=>'luban-save:'+player,pname=$('pname'),ppin=$('ppin'),prow=$('prow'),pchips=$('pchips'),ptop=$('ptop');
+function pins(){try{return JSON.parse(localStorage.getItem('luban-pins'))||{}}catch(e){return{}}}
+function setPin(n,v){try{const o=pins();o[n]=v;localStorage.setItem('luban-pins',JSON.stringify(o))}catch(e){}}
+let pin='';const toEn=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+pname.addEventListener('input',()=>{const v=pins()[pname.value.trim()];if(v)ppin.value=v});
 function tops(){try{return JSON.parse(localStorage.getItem('luban-top'))||{}}catch(e){return{}}}
 let topC=null;function record(){if(!player)return;const t=topC||(topC=tops()),r=t[player]||{s:0,l:1};if(score>r.s||lvl+1>r.l){t[player]={s:Math.max(r.s,score),l:Math.max(r.l,lvl+1)};dirty=true;try{localStorage.setItem('luban-top',JSON.stringify(t))}catch(e){}}}
 const SB='https://aulhhsawcazgdqstawrr.supabase.co',SBK='sb_publishable_p2I6LjyFr7sG6QB8Efyrfw_RBGcj_MH';
 let netTop=null,dirty=false;
-function pushScore(keep){if(!dirty||!player)return;const r=(topC||tops())[player];if(!r)return;dirty=false;
-  try{fetch(SB+'/rest/v1/rpc/submit_score',{method:'POST',keepalive:!!keep,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:player,p_score:r.s,p_level:r.l})}).catch(()=>{dirty=true})}catch(e){dirty=true}}
+function pushScore(keep){if(!dirty||!player||pin.length!==4)return;const r=(topC||tops())[player];if(!r)return;dirty=false;
+  try{fetch(SB+'/rest/v1/rpc/submit_score',{method:'POST',keepalive:!!keep,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:player,p_pin:pin,p_score:r.s,p_level:r.l})}).catch(()=>{dirty=true})}catch(e){dirty=true}}
 setInterval(pushScore,6000);addEventListener('pagehide',()=>pushScore(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)pushScore(true)});
 function loadNetTop(){try{fetch(SB+'/rest/v1/scores?select=name,score,level&order=score.desc&limit=8',{headers:{apikey:SBK}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){netTop=d;if(st==='title')renderTop()}}).catch(()=>{})}catch(e){}}
 function renderTop(){const t=tops();if(netTop)for(const x of netTop){const r=t[x.name];if(!r||x.score>r.s)t[x.name]={s:x.score,l:Math.max(x.level,r?r.l:1)}}
@@ -211,11 +217,17 @@ function renderTop(){const t=tops();if(netTop)for(const x of netTop){const r=t[x
   a.forEach(([n,r],i)=>{const li=document.createElement('li');if(n===player)li.className='me';const x=document.createElement('span');x.textContent=num(i+1)+'. '+n;const sm=document.createElement('small');sm.textContent='وصل المرحلة '+num(r.l);x.appendChild(sm);const b=document.createElement('b');b.textContent=num(r.s);li.append(x,b);ptop.appendChild(li)})}
 function players(){try{return JSON.parse(localStorage.getItem('luban-players'))||[]}catch(e){return[]}}
 function addPlayer(n){try{const a=players().filter(x=>x!==n);a.unshift(n);localStorage.setItem('luban-players',JSON.stringify(a.slice(0,8)));localStorage.setItem('luban-last',n)}catch(e){}}
-function showTitle(){st='title';show('رحلة اللبان','اكتب اسمك لتُحفظ رحلتك باسمك.','ابدأ',null);
-  pname.hidden=false;pname.value=player;const a=players();pchips.textContent='';pchips.hidden=!a.length;
-  for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;startWithName()});pchips.appendChild(b)}renderTop();loadNetTop()}
-function startWithName(){const n=(pname.value||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n){ovP.textContent='اكتب اسمك أولًا، ثم اضغط ابدأ.';pname.focus();return}
-  player=n;addPlayer(n);pname.blur();if(tops()[n]){dirty=true;setTimeout(pushScore,500)}
+function showTitle(){st='title';show('رحلة اللبان','اكتب اسمك ورمزًا سريًا من ٤ أرقام لتُحفظ رحلتك باسمك.','ابدأ',null);
+  prow.hidden=false;pname.value=player;ppin.value=pins()[player]||'';const a=players();pchips.textContent='';pchips.hidden=!a.length;
+  for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;ppin.value=pins()[n]||'';if(ppin.value.length===4)startWithName();else{ovP.textContent='اكتب رمزك السري ثم اضغط ابدأ.';ppin.focus()}});pchips.appendChild(b)}renderTop();loadNetTop()}
+let checking=false;
+function startWithName(){if(checking)return;const n=(pname.value||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n){ovP.textContent='اكتب اسمك أولًا، ثم اضغط ابدأ.';pname.focus();return}
+  const pp=toEn(ppin.value||'');ppin.value=pp;if(pp.length!==4){ovP.textContent='اختر رمزًا سريًا من ٤ أرقام (تحتاجه كل مرة تلعب باسمك).';ppin.focus();return}
+  checking=true;ovP.textContent='جارٍ التحقق…';const done=r=>{checking=false;if(r==='bad'){ovP.textContent='الرمز غير صحيح لهذا الاسم. جرّب مرة ثانية أو اختر اسمًا آخر.';ppin.value='';ppin.focus();return}enterName(n,pp,r)};
+  let fin=false;const to=setTimeout(()=>{if(!fin){fin=true;done('offline')}},5000);
+  try{fetch(SB+'/rest/v1/rpc/check_pin',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:n,p_pin:pp})}).then(r=>r.ok?r.json():'offline').then(r=>{if(!fin){fin=true;clearTimeout(to);done(r)}}).catch(()=>{if(!fin){fin=true;clearTimeout(to);done('offline')}})}catch(e){fin=true;clearTimeout(to);done('offline')}}
+function enterName(n,pp,r){
+  player=n;pin=pp;setPin(n,pp);addPlayer(n);pname.blur();ppin.blur();if(tops()[n]){dirty=true;setTimeout(pushScore,500)}
   try{const old=localStorage.getItem('luban-save');if(old&&!localStorage.getItem(sk()))localStorage.setItem(sk(),old);localStorage.removeItem('luban-save')}catch(e){}
   hc='';const v=loadSave();
   if(v&&(v.lvl>0||v.cp)){st='choose';show('أهلًا '+n,'وصلت إلى المرحلة '+num(v.lvl+1)+': '+LV[v.lvl].n+(v.cp?'، بعد استراحة الشاي':'')+'. تابع من حيث توقفت، أو ابدأ من جديد.','تابع: '+LV[v.lvl].n,'ابدأ من جديد')}
@@ -260,7 +272,7 @@ $('snd').addEventListener('click',()=>{initAudio();sfxOff=!sfxOff;saveAudio();au
 $('pz').addEventListener('click',()=>{if(st==='play')pause();else if(st==='pause')act()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')pause()});
 
-function show(t,p,b,b2){pname.hidden=true;pchips.hidden=true;ptop.hidden=true;ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ov.hidden=false}
+function show(t,p,b,b2){prow.hidden=true;pchips.hidden=true;ptop.hidden=true;ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ov.hidden=false}
 function hide(){ov.hidden=true}
 function pause(){st='pause';show('استراحة','خذ نفسًا، الواحة بانتظارك.','متابعة')}
 let lastAct=0;
