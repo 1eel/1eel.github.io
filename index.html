@@ -241,8 +241,7 @@ function win(){st='win';saveBest();clearSave();show('جبت صلالة كلها!
 
 function txt(x,y,s){parts.push({k:'t',x,y,vy:-1,t:50,s})}
 function addGem(x,y){gems++;score+=10;sfx.gem();if(gems%50===0){lives++;sfx.up();txt(x,y-20,'روح إضافية')}}
-function speak(t){if(sfxOff||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.rate=1.05;u.pitch=1.35;u.volume=0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function kill(fall){const p=P;if(p.dead)return;p.dead=1;p.vy=fall?1:-10;p.pow=0;sfx.die();if(fall){p.say='وابووييه انقرعت!';speak('وابوويه، انقرعت')}}
+function kill(fall){const p=P;if(p.dead)return;p.dead=1;p.vy=fall?1:-10;p.pow=0;sfx.die();if(fall){p.say='وابووييه انقرعت!'}}
 function hurt(){const p=P;if(p.inv>0||p.dead)return;if(p.pow){p.pow=0;p.inv=110;sfx.hurt()}else kill()}
 function afterDeath(){lives--;if(lives<=0){st='over';saveBest();const v=loadSave();show('انتهت المحاولات','جمعت '+num(score)+' نقطة. أفضل نتيجة: '+num(best)+'.',v?'أعد '+LV[v.lvl].n:'العب من جديد',v&&v.lvl>0?'من البداية':null)}else card(lvl,true)}
 
