@@ -210,7 +210,11 @@ const SB='https://aulhhsawcazgdqstawrr.supabase.co',SBK='sb_publishable_p2I6LjyF
 let netTop=null,dirty=false;
 function pushScore(keep){if(!dirty||!player||pin.length!==4)return;const r=(topC||tops())[player];if(!r)return;dirty=false;
   try{fetch(SB+'/rest/v1/rpc/submit_score',{method:'POST',keepalive:!!keep,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:player,p_pin:pin,p_score:r.s,p_level:r.l})}).catch(()=>{dirty=true})}catch(e){dirty=true}}
-setInterval(pushScore,6000);addEventListener('pagehide',()=>pushScore(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)pushScore(true)});
+let sdirty=false;
+function pushSave(keep){if(!sdirty||!player||pin.length!==4)return;let v=null;try{v=JSON.parse(localStorage.getItem(sk()))}catch(e){}if(!v)return;sdirty=false;
+  try{fetch(SB+'/rest/v1/rpc/save_progress',{method:'POST',keepalive:!!keep,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:player,p_pin:pin,p_save:v})}).then(r=>{if(!r.ok)sdirty=true}).catch(()=>{sdirty=true})}catch(e){sdirty=true}}
+const syncAll=k=>{pushScore(k);pushSave(k)};
+setInterval(syncAll,6000);addEventListener('pagehide',()=>syncAll(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)syncAll(true)});
 function loadNetTop(){try{fetch(SB+'/rest/v1/scores?select=name,score,level&order=score.desc&limit=8',{headers:{apikey:SBK}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){netTop=d;if(st==='title')renderTop()}}).catch(()=>{})}catch(e){}}
 function renderTop(){const t=tops();if(netTop)for(const x of netTop){const r=t[x.name];if(!r||x.score>r.s)t[x.name]={s:x.score,l:Math.max(x.level,r?r.l:1)}}
   const a=Object.keys(t).map(n=>[n,t[n]]).filter(x=>x[1].s>0).sort((x,y)=>y[1].s-x[1].s).slice(0,5);
@@ -224,17 +228,19 @@ function showTitle(){st='title';show('رحلة اللبان','اكتب اسمك 
 let checking=false;
 function startWithName(){if(checking)return;const n=(pname.value||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n){ovP.textContent='اكتب اسمك أولًا، ثم اضغط ابدأ.';pname.focus();return}
   const pp=toEn(ppin.value||'');ppin.value=pp;if(pp.length!==4){ovP.textContent='اختر رمزًا سريًا من ٤ أرقام (تحتاجه كل مرة تلعب باسمك).';ppin.focus();return}
-  checking=true;ovP.textContent='جارٍ التحقق…';const done=r=>{checking=false;if(r==='bad'){ovP.textContent='الرمز غير صحيح لهذا الاسم. جرّب مرة ثانية أو اختر اسمًا آخر.';ppin.value='';ppin.focus();return}enterName(n,pp,r)};
+  checking=true;ovP.textContent='جارٍ التحقق…';const done=r=>{checking=false;let cs=null;if(r&&typeof r==='object'){cs=r.save||null;r=r.s}if(r==='bad'){ovP.textContent='الرمز غير صحيح لهذا الاسم. جرّب مرة ثانية أو اختر اسمًا آخر.';ppin.value='';ppin.focus();return}enterName(n,pp,r,cs)};
   let fin=false;const to=setTimeout(()=>{if(!fin){fin=true;done('offline')}},5000);
-  try{fetch(SB+'/rest/v1/rpc/check_pin',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:n,p_pin:pp})}).then(r=>r.ok?r.json():'offline').then(r=>{if(!fin){fin=true;clearTimeout(to);done(r)}}).catch(()=>{if(!fin){fin=true;clearTimeout(to);done('offline')}})}catch(e){fin=true;clearTimeout(to);done('offline')}}
-function enterName(n,pp,r){
+  try{fetch(SB+'/rest/v1/rpc/login',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:n,p_pin:pp})}).then(r=>r.ok?r.json():'offline').then(r=>{if(!fin){fin=true;clearTimeout(to);done(r)}}).catch(()=>{if(!fin){fin=true;clearTimeout(to);done('offline')}})}catch(e){fin=true;clearTimeout(to);done('offline')}}
+const rank=v=>v&&typeof v==='object'?(v.lvl|0)*2+(v.cp?1:0)+Math.min(v.score|0,9e6)/1e7:-1;
+function enterName(n,pp,r,cs){
   player=n;pin=pp;setPin(n,pp);addPlayer(n);pname.blur();ppin.blur();if(tops()[n]){dirty=true;setTimeout(pushScore,500)}
   try{const old=localStorage.getItem('luban-save');if(old&&!localStorage.getItem(sk()))localStorage.setItem(sk(),old);localStorage.removeItem('luban-save')}catch(e){}
+  try{const lv=JSON.parse(localStorage.getItem(sk()));if(cs&&rank(cs)>rank(lv))localStorage.setItem(sk(),JSON.stringify(cs));else if(lv&&r!=='offline'&&rank(lv)>rank(cs)){sdirty=true;setTimeout(pushSave,700)}}catch(e){}
   hc='';const v=loadSave();
   if(v&&(v.lvl>0||v.cp)){st='choose';show('أهلًا '+n,'وصلت إلى المرحلة '+num(v.lvl+1)+': '+LV[v.lvl].n+(v.cp?'، بعد استراحة الشاي':'')+'. تابع من حيث توقفت، أو ابدأ من جديد.','تابع: '+LV[v.lvl].n,'ابدأ من جديد')}
   else newGame()}
 function loadSave(){if(!player)return null;try{const v=JSON.parse(localStorage.getItem(sk()));if(v&&v.lvl>=0&&v.lvl<LV.length)return v}catch(e){}return null}
-function writeSave(){if(!player)return;try{localStorage.setItem(sk(),JSON.stringify({lvl,score,gems,lives:Math.max(lives,1),cp:cpOn}))}catch(e){}}
+function writeSave(){if(!player)return;sdirty=true;try{localStorage.setItem(sk(),JSON.stringify({lvl,score,gems,lives:Math.max(lives,1),cp:cpOn}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(sk())}catch(e){}}
 function cont(){const v=loadSave();if(!v)return newGame();lives=Math.max(3,v.lives|0);score=v.score|0;gems=v.gems|0;P=null;cpOn=!!v.cp;card(v.lvl,true)}
 // background music: two original Gulf-style tunes (oud-like pluck + drum), quiet
