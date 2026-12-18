@@ -33,6 +33,10 @@ canvas{display:block;width:100%;height:100%}
 .ov h2{font:400 clamp(30px,6vw,50px)/1.05 Lalezar,Cairo,sans-serif;margin:0 0 10px;color:#ffd27a}
 .ov p{margin:0 0 16px}
 .ovbs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}.chips[hidden]{display:none}
+.chips button{min-height:36px;padding:4px 14px;font-size:15px;background:rgba(40,25,15,.78);color:#fff6e6;border:1px solid rgba(255,246,230,.55)}
+#pname{font:700 18px Cairo,sans-serif;width:min(100%,280px);min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 14px;margin:0 0 12px;text-align:center;background:#fff6e6;color:#3b1f12;touch-action:manipulation}
+.ov{overflow:auto}
 .ovbs .alt{background:transparent;color:#fff6e6;border:2px solid rgba(255,246,230,.7)}
 html,body,.stage,canvas{touch-action:none}
 button{font:700 17px Cairo,sans-serif;min-height:44px;padding:8px 26px;border-radius:999px;border:0;background:var(--tq);color:#06302f;cursor:pointer}
@@ -66,10 +70,10 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <body>
 <div class="stage" id="stage">
 <canvas id="g" aria-label="ساحة اللعب"></canvas>
-<div class="hud"><span>الأرواح <b id="hl"></b></span><span>اللبان <b id="hg"></b></span><span>النقاط <b id="hs"></b></span><span>الوقت <b id="ht"></b></span><span id="hn"></span></div>
+<div class="hud"><span>الأرواح <b id="hl"></b></span><span>اللبان <b id="hg"></b></span><span>النقاط <b id="hs"></b></span><span>الوقت <b id="ht"></b></span><span id="hn"></span><span id="hp"></span></div>
 <div class="tools" dir="rtl"><button id="pz" type="button">إيقاف</button><button id="mus" type="button">الموسيقى</button><button id="snd" type="button">المؤثرات</button></div>
 <div class="pad" dir="ltr"><span><button id="bl" type="button" aria-label="يسار">&#9664;&#xFE0E;</button><button id="br" type="button" aria-label="يمين">&#9654;&#xFE0E;</button></span><button id="bj" class="j" type="button">قفز</button></div>
-<div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div></div>
+<div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><input id="pname" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" aria-label="اسم اللاعب" hidden><div id="pchips" class="chips" hidden></div><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div></div>
 <span id="best" hidden></span>
 <div class="rot"><div><b>رحلة اللبان</b>أدِر هاتفك بالعرض لتبدأ اللعب</div></div>
 </div>
@@ -93,7 +97,7 @@ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t
 const solid=v=>v>=1&&v<=7;
 
 function gen(n){
-  const R=rng(n*7919+101),w=170+n*35,g=new Uint8Array(w*H),en=[];
+  const R=rng(n*7919+101),w=230+n*40,g=new Uint8Array(w*H),en=[];
   const S=(x,y,v)=>{if(x>=0&&x<w&&y>=0&&y<H)g[y*w+x]=v};
   const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
   const beetle=(x,y)=>en.push({t:'b',x:x*T+3,y:y*T-20,w:26,h:20,vx:-(0.9+n*0.12),vy:0,a:1});
@@ -165,6 +169,7 @@ const sfx={jump:()=>tone(300,640,.15),jump2:()=>tone(480,1100,.16,'triangle',.06
 const K={},touch={l:0,r:0,j:0},JK=['Space','ArrowUp','KeyW','KeyZ'];
 const left=()=>K.ArrowLeft||K.KeyA||touch.l,right=()=>K.ArrowRight||K.KeyD||touch.r,jumpH=()=>K.Space||K.ArrowUp||K.KeyW||K.KeyZ||touch.j;
 addEventListener('keydown',e=>{const k=e.code;
+  if(e.target&&e.target.tagName==='INPUT'){if(k==='Enter'||k==='NumpadEnter'){e.preventDefault();initAudio();act()}return}
   if(JK.includes(k)||k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowDown')e.preventDefault();
   if(e.repeat)return;initAudio();K[k]=1;
   if(st==='play'){if(JK.includes(k))P.buf=8;if(k==='KeyP'||k==='Escape')pause()}
@@ -186,10 +191,22 @@ let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();cons
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.ov'))e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // saved progress
-const SK='luban-save';
-function loadSave(){try{const v=JSON.parse(localStorage.getItem(SK));if(v&&v.lvl>=0&&v.lvl<LV.length)return v}catch(e){}return null}
-function writeSave(){try{localStorage.setItem(SK,JSON.stringify({lvl,score,gems,lives:Math.max(lives,1),cp:cpOn}))}catch(e){}}
-function clearSave(){try{localStorage.removeItem(SK)}catch(e){}}
+let player='';try{player=localStorage.getItem('luban-last')||''}catch(e){}
+const sk=()=>'luban-save:'+player,pname=$('pname'),pchips=$('pchips');
+function players(){try{return JSON.parse(localStorage.getItem('luban-players'))||[]}catch(e){return[]}}
+function addPlayer(n){try{const a=players().filter(x=>x!==n);a.unshift(n);localStorage.setItem('luban-players',JSON.stringify(a.slice(0,8)));localStorage.setItem('luban-last',n)}catch(e){}}
+function showTitle(){st='title';show('رحلة اللبان','اكتب اسمك لتُحفظ رحلتك باسمك. ضغطة للقفز، وضغطة ثانية في الهواء لقفزة أعلى.','ابدأ',null);
+  pname.hidden=false;pname.value=player;const a=players();pchips.textContent='';pchips.hidden=!a.length;
+  for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;startWithName()});pchips.appendChild(b)}}
+function startWithName(){const n=(pname.value||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n){ovP.textContent='اكتب اسمك أولًا، ثم اضغط ابدأ.';pname.focus();return}
+  player=n;addPlayer(n);pname.blur();
+  try{const old=localStorage.getItem('luban-save');if(old&&!localStorage.getItem(sk()))localStorage.setItem(sk(),old);localStorage.removeItem('luban-save')}catch(e){}
+  hc='';const v=loadSave();
+  if(v&&(v.lvl>0||v.cp)){st='choose';show('أهلًا '+n,'وصلت إلى المرحلة '+num(v.lvl+1)+': '+LV[v.lvl].n+(v.cp?'، بعد استراحة الشاي':'')+'. تابع من حيث توقفت، أو ابدأ من جديد.','تابع: '+LV[v.lvl].n,'ابدأ من جديد')}
+  else newGame()}
+function loadSave(){if(!player)return null;try{const v=JSON.parse(localStorage.getItem(sk()));if(v&&v.lvl>=0&&v.lvl<LV.length)return v}catch(e){}return null}
+function writeSave(){if(!player)return;try{localStorage.setItem(sk(),JSON.stringify({lvl,score,gems,lives:Math.max(lives,1),cp:cpOn}))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(sk())}catch(e){}}
 function cont(){const v=loadSave();if(!v)return newGame();lives=Math.max(3,v.lives|0);score=v.score|0;gems=v.gems|0;P=null;cpOn=!!v.cp;card(v.lvl,true)}
 // background music: two original Gulf-style tunes (oud-like pluck + drum), quiet
 let mus=null,nextT=0,mstep=0,nb=null,musMode=1,sfxOff=false;
@@ -201,7 +218,10 @@ const TUNES=[
    [[7,2],[6,1],[5,1],[6,2]],[[5,1],[4,1],[3,1],[4,3]],[[4,1],[5,1],[4,1],[3,1],[2,1],[1,1]],[[2,3],[-1,3]]]},
  {mb:[293.66,311.13,369.99,392,440,466.16,523.25],e8:0.18,ord:[0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7],perc:[2,0,1,1,2,1],
   mel:[[[0,1],[1,1],[2,2],[1,1],[0,1]],[[2,1],[3,1],[4,2],[3,1],[2,1]],[[4,2],[5,1],[4,1],[3,1],[2,1]],[[1,3],[-1,3]],
-   [[4,1],[5,1],[6,2],[5,1],[4,1]],[[7,2],[6,1],[5,1],[4,2]],[[3,1],[4,1],[3,1],[2,1],[1,1],[2,1]],[[0,3],[-1,3]]]}];
+   [[4,1],[5,1],[6,2],[5,1],[4,1]],[[7,2],[6,1],[5,1],[4,2]],[[3,1],[4,1],[3,1],[2,1],[1,1],[2,1]],[[0,3],[-1,3]]]},
+ {mb:[293.66,329.63,359.46,392,440,493.88,538.58],e8:0.16,ord:[0,1,2,3,0,1,2,7,4,5,6,3,4,5,6,7],perc:[2,1,0.5,2,1,1],
+  mel:[[[0,1],[2,1],[4,2],[2,1],[4,1]],[[5,2],[4,1],[3,1],[2,2]],[[3,1],[4,1],[5,1],[4,1],[3,1],[2,1]],[[1,2],[0,1],[1,3]],
+   [[4,1],[5,1],[6,1],[7,1],[6,1],[5,1]],[[4,2],[5,1],[4,1],[2,2]],[[3,1],[2,1],[1,1],[2,1],[3,1],[1,1]],[[0,3],[-1,3]]]}];
 for(const t of TUNES){t.ev={};let i=0;for(const b of t.ord){for(const[d,l]of t.mel[b]){if(d>=0)t.ev[i]=[d,l];i+=l}}t.len=t.ord.length*6}
 function pluck(t,f,v,d){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type='sawtooth';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*1.004;fl.type='lowpass';fl.frequency.setValueAtTime(f*7,t);fl.frequency.exponentialRampToValueAtTime(f*1.4,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(mus);o.start(t);o2.start(t);o.stop(t+d+0.05);o2.stop(t+d+0.05)}
 function dum(t,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(52,t+0.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);o.connect(g);g.connect(mus);o.start(t);o.stop(t+0.32)}
@@ -224,12 +244,14 @@ $('snd').addEventListener('click',()=>{initAudio();sfxOff=!sfxOff;saveAudio();au
 $('pz').addEventListener('click',()=>{if(st==='play')pause();else if(st==='pause')act()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')pause()});
 
-function show(t,p,b,b2){ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ov.hidden=false}
+function show(t,p,b,b2){pname.hidden=true;pchips.hidden=true;ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ov.hidden=false}
 function hide(){ov.hidden=true}
 function pause(){st='pause';show('استراحة','خذ نفسًا، الواحة بانتظارك.','متابعة')}
 let lastAct=0;
 function act(){const n=performance.now();if(n-lastAct<300)return;lastAct=n;
-  if(st==='title'||st==='over'){if(loadSave())cont();else newGame()}
+  if(st==='title')startWithName();
+  else if(st==='choose')cont();
+  else if(st==='over'){if(loadSave())cont();else newGame()}
   else if(st==='win')newGame();
   else if(st==='clear'){if(lvl>=LV.length-1)win();else card(lvl+1)}
   else if(st==='pause'){st='play';hide()}
@@ -442,7 +464,7 @@ function coco(it){const x=it.x+10,y=it.y+10;c.globalAlpha=0.35;c.fillStyle='#ffe
   c.fillStyle='#7a4a22';c.beginPath();c.arc(x,y,9,0,7);c.fill();c.fillStyle='#a8703c';c.beginPath();c.arc(x-3,y+3,2.5,0,7);c.fill();
   c.fillStyle='#4a2a12';for(const[a,b]of[[-3,-4],[2,-5],[0,-1]]){c.beginPath();c.arc(x+a,y+b,1.6,0,7);c.fill()}}
 let hc='';
-function hud(){const k=[lives,gems,score,Math.ceil(time),lvl].join();if(k===hc)return;hc=k;$('hl').textContent=num(lives);$('hg').textContent=num(gems);$('hs').textContent=num(score);$('ht').textContent=num(Math.ceil(time));$('hn').textContent=LV[lvl].n;$('best').textContent='أفضل نتيجة: '+num(best)}
+function hud(){const k=[lives,gems,score,Math.ceil(time),lvl,player].join();if(k===hc)return;hc=k;$('hp').textContent=player;$('hl').textContent=num(lives);$('hg').textContent=num(gems);$('hs').textContent=num(score);$('ht').textContent=num(Math.ceil(time));$('hn').textContent=LV[lvl].n;$('best').textContent='أفضل نتيجة: '+num(best)}
 
 function draw(){
   c.setTransform(SC,0,0,SC,0,0);
@@ -476,7 +498,7 @@ function draw(){
 let last=performance.now(),acc=0;
 function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}
 startLevel(0);
-{const v=loadSave();if(v&&v.lvl>0)show('رحلة اللبان','وصلت سابقًا إلى المرحلة '+num(v.lvl+1)+': '+LV[v.lvl].n+'. تابع من حيث توقفت، أو ابدأ الرحلة من أولها.','تابع: '+LV[v.lvl].n,'ابدأ من جديد');else show('رحلة اللبان','اجمع حبات اللبان، اقفز فوق السرطانات والنوارس، واضرب الصناديق من الأسفل حتى تصل إلى المقهى في آخر كل مرحلة. اضغط القفز مرة لقفزة قصيرة، ومرة ثانية في الهواء لتقفز أعلى.','ابدأ اللعب')}
+showTitle();
 requestAnimationFrame(loop);
 }
 </script>
