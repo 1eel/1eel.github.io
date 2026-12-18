@@ -67,7 +67,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <div class="stage" id="stage">
 <canvas id="g" aria-label="ساحة اللعب"></canvas>
 <div class="hud"><span>الأرواح <b id="hl"></b></span><span>اللبان <b id="hg"></b></span><span>النقاط <b id="hs"></b></span><span>الوقت <b id="ht"></b></span><span id="hn"></span></div>
-<div class="tools" dir="rtl"><button id="pz" type="button">إيقاف</button><button id="snd" type="button">الصوت: يعمل</button></div>
+<div class="tools" dir="rtl"><button id="pz" type="button">إيقاف</button><button id="mus" type="button">الموسيقى</button><button id="snd" type="button">المؤثرات</button></div>
 <div class="pad" dir="ltr"><span><button id="bl" type="button" aria-label="يسار">&#9664;&#xFE0E;</button><button id="br" type="button" aria-label="يمين">&#9654;&#xFE0E;</button></span><button id="bj" class="j" type="button">قفز</button></div>
 <div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div></div>
 <span id="best" hidden></span>
@@ -113,7 +113,7 @@ function gen(n){
       for(let i=0;i<L;i++)S(x+i,8,i%2?2:(R()<0.3?4:3));
       for(let i=0;i<L;i++)if(i%2)S(x+i,7,8);
       if(L>3&&R()<0.5)S(x+ri(1,L-2),4,R()<0.5?4:3);
-      if(R()<0.6)beetle(x+L+1,12);
+      if(R()<0.4)beetle(x+L+1,12);
       if(LV[n].mos&&R()<0.5)mosq(x+L+3,ri(6,8));
       x+=L+5;
     }else if(f<0.56){const h=ri(2,3+Math.min(1,n)),gap=n>0&&R()<0.5?2:0;
@@ -124,14 +124,14 @@ function gen(n){
     }else if(f<0.72){const L=ri(3,5),gw=L+2;
       for(let i=0;i<gw;i++)for(let y=12;y<H;y++)S(x+1+i,y,0);
       for(let i=0;i<L;i++){S(x+2+i,9,7);S(x+2+i,8,8)}
-      if(n>0&&R()<0.5)beetle(x+3,9);
+      if(n>0&&R()<0.35)beetle(x+3,9);
       x+=gw+5;
     }else if(f<0.85){const h=ri(2,3);
       for(let j=0;j<h;j++)S(x,11-j,6);S(x,11-h,8);
-      if(R()<0.6)beetle(x+3,12);
+      if(R()<0.4)beetle(x+3,12);
       if(n>0&&R()<mq)mosq(x+2,ri(7,9));
       x+=6;
-    }else{const k=ri(1,2+Math.min(2,n));
+    }else{const k=ri(1,1+Math.min(2,n));
       for(let i=0;i<k;i++)beetle(x+1+i*2,12);
       for(let i=0;i<4;i++)S(x+i,9,8);
       if(n>0&&R()<0.7)bird(x+5,ri(6,8));
@@ -146,7 +146,7 @@ function gen(n){
   return{w,g,en,gx:w-14,cp};
 }
 
-let st='title',lvl=0,L,P,items=[],parts=[],bumps=new Map(),cam=0,lives=3,score=0,gems=0,time=300,fr=0,cardT=0,combo=0,best=0,muted=false,cpOn=false,teaT=0;
+let st='title',lvl=0,L,P,items=[],parts=[],bumps=new Map(),cam=0,lives=3,score=0,gems=0,time=300,fr=0,cardT=0,combo=0,best=0,cpOn=false,teaT=0;
 try{best=+localStorage.getItem('fox-oasis-best')||0}catch(e){}
 const tile=(x,y)=>x<0||x>=L.w?1:y<0||y>=H?0:L.g[y*L.w+x];
 const setT=(x,y,v)=>{L.g[y*L.w+x]=v};
@@ -157,7 +157,7 @@ function startLevel(n){lvl=n;L=gen(n);P={x:cpOn?L.cp*T+40:3*T,y:12*T-28,w:22,h:2
 // audio
 let ac;
 function initAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
-function tone(f1,f2,d,type='square',v=0.05){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.02)}
+function tone(f1,f2,d,type='square',v=0.05){if(!ac||sfxOff)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.02)}
 const seq=(fs,gap,d)=>fs.forEach((f,i)=>setTimeout(()=>tone(f,f*1.01,d,'triangle',0.06),i*gap));
 const sfx={jump:()=>tone(300,640,.15),jump2:()=>tone(480,1100,.16,'triangle',.06),gem:()=>tone(990,1480,.09,'triangle',.05),stomp:()=>tone(220,70,.12),bump:()=>tone(150,90,.08),brk:()=>tone(420,50,.2,'sawtooth',.04),appear:()=>tone(300,900,.3,'triangle'),pow:()=>seq([523,659,784,1046],70,.1),hurt:()=>tone(520,120,.3,'sawtooth',.04),die:()=>tone(620,60,.7,'triangle',.08),clear:()=>seq([523,659,784,1046,1318],110,.14),up:()=>seq([660,880,1320],80,.1)};
 
@@ -191,28 +191,36 @@ function loadSave(){try{const v=JSON.parse(localStorage.getItem(SK));if(v&&v.lvl
 function writeSave(){try{localStorage.setItem(SK,JSON.stringify({lvl,score,gems,lives:Math.max(lives,1),cp:cpOn}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SK)}catch(e){}}
 function cont(){const v=loadSave();if(!v)return newGame();lives=Math.max(3,v.lives|0);score=v.score|0;gems=v.gems|0;P=null;cpOn=!!v.cp;card(v.lvl,true)}
-// background music: original Gulf-style tune (oud-like pluck + drum), quiet
-let mus=null,nextT=0,mstep=0,nb=null;const E8=0.21;
-const MB=[293.66,320.24,349.23,392,440,466.16,523.25],mf=d=>MB[d%7]*2**Math.floor(d/7);
-const MEL=[[[4,2],[5,1],[4,1],[3,1],[2,1]],[[3,2],[2,1],[1,1],[2,2]],[[0,2],[1,1],[2,1],[3,1],[4,1]],[[3,3],[-1,3]],
- [[4,2],[5,1],[6,1],[5,1],[4,1]],[[5,2],[4,1],[3,1],[4,2]],[[3,1],[2,1],[1,1],[2,1],[1,1],[0,1]],[[0,3],[-1,3]],
- [[7,2],[6,1],[5,1],[6,2]],[[5,1],[4,1],[3,1],[4,3]],[[4,1],[5,1],[4,1],[3,1],[2,1],[1,1]],[[2,3],[-1,3]]];
-const ORD=[0,1,2,3,4,5,6,7,8,9,10,11,4,5,6,7],EV={};
-{let i=0;for(const b of ORD){for(const[d,l]of MEL[b]){if(d>=0)EV[i]=[d,l];i+=l}}}
-const MLEN=ORD.length*6;
+// background music: two original Gulf-style tunes (oud-like pluck + drum), quiet
+let mus=null,nextT=0,mstep=0,nb=null,musMode=1,sfxOff=false;
+try{const a=JSON.parse(localStorage.getItem('luban-audio'));if(a){musMode=a.m|0;sfxOff=!!a.s}}catch(e){}
+const TUNES=[
+ {mb:[293.66,320.24,349.23,392,440,466.16,523.25],e8:0.21,ord:[0,1,2,3,4,5,6,7,8,9,10,11,4,5,6,7],perc:[2,0,1,2,1,0.5],
+  mel:[[[4,2],[5,1],[4,1],[3,1],[2,1]],[[3,2],[2,1],[1,1],[2,2]],[[0,2],[1,1],[2,1],[3,1],[4,1]],[[3,3],[-1,3]],
+   [[4,2],[5,1],[6,1],[5,1],[4,1]],[[5,2],[4,1],[3,1],[4,2]],[[3,1],[2,1],[1,1],[2,1],[1,1],[0,1]],[[0,3],[-1,3]],
+   [[7,2],[6,1],[5,1],[6,2]],[[5,1],[4,1],[3,1],[4,3]],[[4,1],[5,1],[4,1],[3,1],[2,1],[1,1]],[[2,3],[-1,3]]]},
+ {mb:[293.66,311.13,369.99,392,440,466.16,523.25],e8:0.18,ord:[0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7],perc:[2,0,1,1,2,1],
+  mel:[[[0,1],[1,1],[2,2],[1,1],[0,1]],[[2,1],[3,1],[4,2],[3,1],[2,1]],[[4,2],[5,1],[4,1],[3,1],[2,1]],[[1,3],[-1,3]],
+   [[4,1],[5,1],[6,2],[5,1],[4,1]],[[7,2],[6,1],[5,1],[4,2]],[[3,1],[4,1],[3,1],[2,1],[1,1],[2,1]],[[0,3],[-1,3]]]}];
+for(const t of TUNES){t.ev={};let i=0;for(const b of t.ord){for(const[d,l]of t.mel[b]){if(d>=0)t.ev[i]=[d,l];i+=l}}t.len=t.ord.length*6}
 function pluck(t,f,v,d){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type='sawtooth';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*1.004;fl.type='lowpass';fl.frequency.setValueAtTime(f*7,t);fl.frequency.exponentialRampToValueAtTime(f*1.4,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(mus);o.start(t);o2.start(t);o.stop(t+d+0.05);o2.stop(t+d+0.05)}
 function dum(t,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(52,t+0.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);o.connect(g);g.connect(mus);o.start(t);o.stop(t+0.32)}
 function tak(t,v){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*0.1,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=2400;f.Q.value=1.2;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);s.connect(f);f.connect(g);g.connect(mus);s.start(t);s.stop(t+0.08)}
-function mtick(){if(!ac||muted||!(st==='play'||st==='card'||st==='tea')||ac.state!=='running'){nextT=0;return}
+function mtick(){if(!ac||!musMode||!(st==='play'||st==='card'||st==='tea')||ac.state!=='running'){nextT=0;return}
   if(!mus){mus=ac.createGain();mus.gain.value=0.22;mus.connect(ac.destination)}
+  const tu=TUNES[musMode-1],mf=d=>tu.mb[d%7]*2**Math.floor(d/7);
   if(nextT<ac.currentTime)nextT=ac.currentTime+0.06;
-  while(nextT<ac.currentTime+0.3){const i=mstep,b=i%6,e=EV[i];
-    if(e)pluck(nextT,mf(e[0]),0.14,Math.min(1.4,e[1]*E8*1.7));
+  while(nextT<ac.currentTime+0.3){const i=mstep%tu.len,b=i%6,e=tu.ev[i],pc=tu.perc[b];
+    if(e)pluck(nextT,mf(e[0]),0.14,Math.min(1.4,e[1]*tu.e8*1.7));
     if(b===0)pluck(nextT,73.42,0.12,1);if(b===3)pluck(nextT,110,0.08,0.7);
-    if(b===0||b===3)dum(nextT,b===0?0.5:0.35);if(b===2||b===4)tak(nextT,0.22);if(b===5)tak(nextT,0.1);
-    mstep=(mstep+1)%MLEN;nextT+=E8}}
+    if(pc===2)dum(nextT,b===0?0.5:0.35);else if(pc===1)tak(nextT,0.22);else if(pc===0.5)tak(nextT,0.1);
+    mstep=(mstep+1)%tu.len;nextT+=tu.e8}}
 setInterval(mtick,90);
-$('snd').addEventListener('click',e=>{muted=!muted;e.target.textContent='الصوت: '+(muted?'مكتوم':'يعمل')});
+function saveAudio(){try{localStorage.setItem('luban-audio',JSON.stringify({m:musMode,s:sfxOff}))}catch(e){}}
+function audioLabels(){$('mus').textContent='الموسيقى: '+(musMode?'لحن '+num(musMode):'مطفأة');$('snd').textContent='المؤثرات: '+(sfxOff?'مطفأة':'تعمل')}
+$('mus').addEventListener('click',()=>{initAudio();musMode=(musMode+1)%(TUNES.length+1);mstep=0;nextT=0;saveAudio();audioLabels()});
+audioLabels();
+$('snd').addEventListener('click',()=>{initAudio();sfxOff=!sfxOff;saveAudio();audioLabels()});
 $('pz').addEventListener('click',()=>{if(st==='play')pause();else if(st==='pause')act()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')pause()});
 
