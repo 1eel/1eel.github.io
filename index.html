@@ -33,7 +33,11 @@ canvas{display:block;width:100%;height:100%}
 .ov h2{font:400 clamp(30px,6vw,50px)/1.05 Lalezar,Cairo,sans-serif;margin:0 0 10px;color:#ffd27a}
 .ov p{margin:0 0 16px}
 .ovbs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}.chips[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}.chips[hidden],.ptop[hidden]{display:none}
+.ptop{position:absolute;left:max(10px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:8px 12px;width:min(190px,calc(50vw - 250px));background:rgba(40,25,15,.78);border:1px solid rgba(246,216,168,.6);border-radius:12px;font-size:14px;text-align:right;color:#fff6e6}
+@media (max-width:820px){.ptop{width:min(170px,calc(50vw - 245px));font-size:13px;padding:6px 9px}}
+.ptop h3{margin:0 0 4px;font-size:16px;color:#ffd27a;text-align:center}
+.ptop li{display:flex;justify-content:space-between;gap:6px;padding:2px 0}.ptop li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptop li small{display:block;opacity:.75;font-size:11px}.ptop li b{color:#ffd27a}.ptop li.me{color:#ffd27a}
 .chips button{min-height:36px;padding:4px 14px;font-size:15px;background:rgba(40,25,15,.78);color:#fff6e6;border:1px solid rgba(255,246,230,.55)}
 #pname{font:700 18px Cairo,sans-serif;width:min(100%,280px);min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 14px;margin:0 0 12px;text-align:center;background:#fff6e6;color:#3b1f12;touch-action:manipulation}
 .ov{overflow:auto}
@@ -73,7 +77,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <div class="hud"><span>الأرواح <b id="hl"></b></span><span>اللبان <b id="hg"></b></span><span>النقاط <b id="hs"></b></span><span>الوقت <b id="ht"></b></span><span id="hn"></span><span id="hp"></span></div>
 <div class="tools" dir="rtl"><button id="pz" type="button">إيقاف</button><button id="mus" type="button">الموسيقى</button><button id="snd" type="button">المؤثرات</button></div>
 <div class="pad" dir="ltr"><span><button id="bl" type="button" aria-label="يسار">&#9664;&#xFE0E;</button><button id="br" type="button" aria-label="يمين">&#9654;&#xFE0E;</button></span><button id="bj" class="j" type="button">قفز</button></div>
-<div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><input id="pname" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" aria-label="اسم اللاعب" hidden><div id="pchips" class="chips" hidden></div><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div></div>
+<div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><input id="pname" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" aria-label="اسم اللاعب" hidden><div id="pchips" class="chips" hidden></div><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div><ol id="ptop" class="ptop" hidden></ol></div>
 <span id="best" hidden></span>
 <div class="rot"><div><b>رحلة اللبان</b>أدِر هاتفك بالعرض لتبدأ اللعب</div></div>
 </div>
@@ -192,12 +196,17 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.close
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // saved progress
 let player='';try{player=localStorage.getItem('luban-last')||''}catch(e){}
-const sk=()=>'luban-save:'+player,pname=$('pname'),pchips=$('pchips');
+const sk=()=>'luban-save:'+player,pname=$('pname'),pchips=$('pchips'),ptop=$('ptop');
+function tops(){try{return JSON.parse(localStorage.getItem('luban-top'))||{}}catch(e){return{}}}
+let topC=null;function record(){if(!player)return;const t=topC||(topC=tops()),r=t[player]||{s:0,l:1};if(score>r.s||lvl+1>r.l){t[player]={s:Math.max(r.s,score),l:Math.max(r.l,lvl+1)};try{localStorage.setItem('luban-top',JSON.stringify(t))}catch(e){}}}
+function renderTop(){const t=tops(),a=Object.keys(t).map(n=>[n,t[n]]).filter(x=>x[1].s>0).sort((x,y)=>y[1].s-x[1].s).slice(0,5);
+  ptop.textContent='';ptop.hidden=!a.length;if(!a.length)return;const h=document.createElement('h3');h.textContent='أفضل اللاعبين';ptop.appendChild(h);
+  a.forEach(([n,r],i)=>{const li=document.createElement('li');if(n===player)li.className='me';const x=document.createElement('span');x.textContent=num(i+1)+'. '+n;const sm=document.createElement('small');sm.textContent='وصل المرحلة '+num(r.l);x.appendChild(sm);const b=document.createElement('b');b.textContent=num(r.s);li.append(x,b);ptop.appendChild(li)})}
 function players(){try{return JSON.parse(localStorage.getItem('luban-players'))||[]}catch(e){return[]}}
 function addPlayer(n){try{const a=players().filter(x=>x!==n);a.unshift(n);localStorage.setItem('luban-players',JSON.stringify(a.slice(0,8)));localStorage.setItem('luban-last',n)}catch(e){}}
-function showTitle(){st='title';show('رحلة اللبان','اكتب اسمك لتُحفظ رحلتك باسمك. ضغطة للقفز، وضغطة ثانية في الهواء لقفزة أعلى.','ابدأ',null);
+function showTitle(){st='title';show('رحلة اللبان','اكتب اسمك لتُحفظ رحلتك باسمك.','ابدأ',null);
   pname.hidden=false;pname.value=player;const a=players();pchips.textContent='';pchips.hidden=!a.length;
-  for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;startWithName()});pchips.appendChild(b)}}
+  for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;startWithName()});pchips.appendChild(b)}renderTop()}
 function startWithName(){const n=(pname.value||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n){ovP.textContent='اكتب اسمك أولًا، ثم اضغط ابدأ.';pname.focus();return}
   player=n;addPlayer(n);pname.blur();
   try{const old=localStorage.getItem('luban-save');if(old&&!localStorage.getItem(sk()))localStorage.setItem(sk(),old);localStorage.removeItem('luban-save')}catch(e){}
@@ -244,7 +253,7 @@ $('snd').addEventListener('click',()=>{initAudio();sfxOff=!sfxOff;saveAudio();au
 $('pz').addEventListener('click',()=>{if(st==='play')pause();else if(st==='pause')act()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')pause()});
 
-function show(t,p,b,b2){pname.hidden=true;pchips.hidden=true;ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ov.hidden=false}
+function show(t,p,b,b2){pname.hidden=true;pchips.hidden=true;ptop.hidden=true;ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ov.hidden=false}
 function hide(){ov.hidden=true}
 function pause(){st='pause';show('استراحة','خذ نفسًا، الواحة بانتظارك.','متابعة')}
 let lastAct=0;
@@ -464,7 +473,7 @@ function coco(it){const x=it.x+10,y=it.y+10;c.globalAlpha=0.35;c.fillStyle='#ffe
   c.fillStyle='#7a4a22';c.beginPath();c.arc(x,y,9,0,7);c.fill();c.fillStyle='#a8703c';c.beginPath();c.arc(x-3,y+3,2.5,0,7);c.fill();
   c.fillStyle='#4a2a12';for(const[a,b]of[[-3,-4],[2,-5],[0,-1]]){c.beginPath();c.arc(x+a,y+b,1.6,0,7);c.fill()}}
 let hc='';
-function hud(){const k=[lives,gems,score,Math.ceil(time),lvl,player].join();if(k===hc)return;hc=k;$('hp').textContent=player;$('hl').textContent=num(lives);$('hg').textContent=num(gems);$('hs').textContent=num(score);$('ht').textContent=num(Math.ceil(time));$('hn').textContent=LV[lvl].n;$('best').textContent='أفضل نتيجة: '+num(best)}
+function hud(){const k=[lives,gems,score,Math.ceil(time),lvl,player].join();if(k===hc)return;hc=k;record();$('hp').textContent=player;$('hl').textContent=num(lives);$('hg').textContent=num(gems);$('hs').textContent=num(score);$('ht').textContent=num(Math.ceil(time));$('hn').textContent=LV[lvl].n;$('best').textContent='أفضل نتيجة: '+num(best)}
 
 function draw(){
   c.setTransform(SC,0,0,SC,0,0);
