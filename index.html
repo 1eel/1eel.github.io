@@ -67,6 +67,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 .pad{display:flex;position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 20px);pointer-events:none}
 .pad button{pointer-events:auto;background:rgba(246,216,168,.75)}
 .pad .j{background:rgba(23,184,184,.85)}
+@media(min-height:600px){.pad{padding:0 calc(env(safe-area-inset-right) + max(28px,4.5vw)) calc(env(safe-area-inset-bottom) + max(40px,9vh)) calc(env(safe-area-inset-left) + max(28px,4.5vw))}.pad span{gap:18px}.pad button{min-width:96px;min-height:80px;font-size:28px}.pad .j{min-width:140px;font-size:24px}}
 .tools{position:absolute;top:calc(env(safe-area-inset-top) + 42px);left:calc(env(safe-area-inset-left) + 14px);display:flex;gap:8px}
 .tools button{min-height:36px;padding:2px 14px;font-size:13px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.45)}
 .rot{display:none}
