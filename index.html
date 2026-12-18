@@ -141,16 +141,18 @@ function gen(n){
   }
   for(let x=w-34;x<w;x++){for(let y=0;y<12;y++)S(x,y,0);for(let y=12;y<H;y++)S(x,y,1)}
   const sx=w-28;for(let i=0;i<6;i++)for(let j=0;j<=i;j++)S(sx+i,11-j,6);
-  return{w,g,en,gx:w-14};
+  const cp=Math.floor(w/2);for(let x=cp-4;x<=cp+5;x++){for(let y=0;y<12;y++)S(x,y,0);for(let y=12;y<H;y++)S(x,y,1)}
+  for(let i=en.length-1;i>=0;i--){const ex=en[i].x/T;if(ex>cp-9&&ex<cp+10)en.splice(i,1)}
+  return{w,g,en,gx:w-14,cp};
 }
 
-let st='title',lvl=0,L,P,items=[],parts=[],bumps=new Map(),cam=0,lives=3,score=0,gems=0,time=300,fr=0,cardT=0,combo=0,best=0,muted=false;
+let st='title',lvl=0,L,P,items=[],parts=[],bumps=new Map(),cam=0,lives=3,score=0,gems=0,time=300,fr=0,cardT=0,combo=0,best=0,muted=false,cpOn=false,teaT=0;
 try{best=+localStorage.getItem('fox-oasis-best')||0}catch(e){}
 const tile=(x,y)=>x<0||x>=L.w?1:y<0||y>=H?0:L.g[y*L.w+x];
 const setT=(x,y,v)=>{L.g[y*L.w+x]=v};
 const ovl=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
-function startLevel(n){lvl=n;L=gen(n);P={x:3*T,y:12*T-28,w:22,h:28,vx:0,vy:0,on:false,dir:1,pow:P&&!P.dead?P.pow:0,inv:0,dead:0,coy:0,buf:0,jmp:0};items=[];parts=[];bumps.clear();cam=0;time=300;combo=0}
+function startLevel(n){lvl=n;L=gen(n);P={x:cpOn?L.cp*T+40:3*T,y:12*T-28,w:22,h:28,vx:0,vy:0,on:false,dir:1,pow:P&&!P.dead?P.pow:0,inv:0,dead:0,coy:0,buf:0,jmp:0};items=[];parts=[];bumps.clear();cam=Math.max(0,P.x-VW*0.38);time=300;combo=0}
 
 // audio
 let ac;
@@ -186,9 +188,9 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // saved progress
 const SK='luban-save';
 function loadSave(){try{const v=JSON.parse(localStorage.getItem(SK));if(v&&v.lvl>=0&&v.lvl<LV.length)return v}catch(e){}return null}
-function writeSave(){try{localStorage.setItem(SK,JSON.stringify({lvl,score,gems,lives:Math.max(lives,1)}))}catch(e){}}
+function writeSave(){try{localStorage.setItem(SK,JSON.stringify({lvl,score,gems,lives:Math.max(lives,1),cp:cpOn}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SK)}catch(e){}}
-function cont(){const v=loadSave();if(!v)return newGame();lives=Math.max(3,v.lives|0);score=v.score|0;gems=v.gems|0;P=null;card(v.lvl)}
+function cont(){const v=loadSave();if(!v)return newGame();lives=Math.max(3,v.lives|0);score=v.score|0;gems=v.gems|0;P=null;cpOn=!!v.cp;card(v.lvl,true)}
 // background music: original Gulf-style tune (oud-like pluck + drum), quiet
 let mus=null,nextT=0,mstep=0,nb=null;const E8=0.21;
 const MB=[293.66,320.24,349.23,392,440,466.16,523.25],mf=d=>MB[d%7]*2**Math.floor(d/7);
@@ -201,7 +203,7 @@ const MLEN=ORD.length*6;
 function pluck(t,f,v,d){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type='sawtooth';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*1.004;fl.type='lowpass';fl.frequency.setValueAtTime(f*7,t);fl.frequency.exponentialRampToValueAtTime(f*1.4,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(mus);o.start(t);o2.start(t);o.stop(t+d+0.05);o2.stop(t+d+0.05)}
 function dum(t,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(52,t+0.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);o.connect(g);g.connect(mus);o.start(t);o.stop(t+0.32)}
 function tak(t,v){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*0.1,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=2400;f.Q.value=1.2;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);s.connect(f);f.connect(g);g.connect(mus);s.start(t);s.stop(t+0.08)}
-function mtick(){if(!ac||muted||!(st==='play'||st==='card')||ac.state!=='running'){nextT=0;return}
+function mtick(){if(!ac||muted||!(st==='play'||st==='card'||st==='tea')||ac.state!=='running'){nextT=0;return}
   if(!mus){mus=ac.createGain();mus.gain.value=0.22;mus.connect(ac.destination)}
   if(nextT<ac.currentTime)nextT=ac.currentTime+0.06;
   while(nextT<ac.currentTime+0.3){const i=mstep,b=i%6,e=EV[i];
@@ -225,7 +227,7 @@ function act(){const n=performance.now();if(n-lastAct<300)return;lastAct=n;
   else if(st==='pause'){st='play';hide()}
 }
 function newGame(){lives=3;score=0;gems=0;P=null;card(0)}
-function card(n){startLevel(n);writeSave();st='card';cardT=110;show('المرحلة '+num(n+1),LV[n].n,null)}
+function card(n,keep){if(!keep)cpOn=false;startLevel(n);writeSave();st='card';cardT=110;show('المرحلة '+num(n+1),LV[n].n,null)}
 function saveBest(){if(score>best){best=score;try{localStorage.setItem('fox-oasis-best',best)}catch(e){}}}
 function win(){st='win';saveBest();clearSave();show('جبت صلالة كلها!','مجموع نقاطك '+num(score)+' وجمعت '+num(gems)+' حبة لبان. أفضل نتيجة: '+num(best)+'.','العب من جديد')}
 
@@ -233,7 +235,7 @@ function txt(x,y,s){parts.push({k:'t',x,y,vy:-1,t:50,s})}
 function addGem(x,y){gems++;score+=10;sfx.gem();if(gems%50===0){lives++;sfx.up();txt(x,y-20,'روح إضافية')}}
 function kill(fall){const p=P;if(p.dead)return;p.dead=1;p.vy=fall?1:-10;p.pow=0;sfx.die()}
 function hurt(){const p=P;if(p.inv>0||p.dead)return;if(p.pow){p.pow=0;p.inv=110;sfx.hurt()}else kill()}
-function afterDeath(){lives--;if(lives<=0){st='over';saveBest();const v=loadSave();show('انتهت المحاولات','جمعت '+num(score)+' نقطة. أفضل نتيجة: '+num(best)+'.',v?'أعد '+LV[v.lvl].n:'العب من جديد',v&&v.lvl>0?'من البداية':null)}else card(lvl)}
+function afterDeath(){lives--;if(lives<=0){st='over';saveBest();const v=loadSave();show('انتهت المحاولات','جمعت '+num(score)+' نقطة. أفضل نتيجة: '+num(best)+'.',v?'أعد '+LV[v.lvl].n:'العب من جديد',v&&v.lvl>0?'من البداية':null)}else card(lvl,true)}
 
 function bump(tx,ty){
   const v=tile(tx,ty),k=ty*L.w+tx;bumps.set(k,8);
@@ -257,6 +259,7 @@ function hitY(o){const x0=Math.floor(o.x/T),x1=Math.floor((o.x+o.w-1)/T),r={grou
 function step(){
   fr++;
   if(st==='card'){if(--cardT<=0){hide();st='play'}return}
+  if(st==='tea'){if(--teaT<=0){hide();st='play'}return}
   if(st!=='play')return;
   for(const[k,v]of bumps){if(v<=1)bumps.delete(k);else bumps.set(k,v-1)}
   for(const q of parts){q.t--;if(q.k==='d'){q.vy+=0.5;q.x+=q.vx;q.y+=q.vy}else if(q.k==='g'){q.vy+=0.4;q.y+=q.vy}else q.y+=q.vy}
@@ -306,6 +309,8 @@ function step(){
       else hurt();
     }
   }
+  if(!p.dead&&!cpOn&&p.x+p.w/2>L.cp*T+30){cpOn=true;score+=100;p.vx=0;p.inv=Math.max(p.inv,60);writeSave();sfx.pow();st='tea';teaT=120;
+    show('استراحة شاي','ارتاح مع كوب شاي. إذا خسرت روحًا ستكمل من هنا.',null);return}
   if(!p.dead&&p.x>L.gx*T+60){st='clear';const bonus=Math.ceil(time)*5;score+=bonus;sfx.clear();
     show('أحسنت!','وصلت إلى '+LV[lvl].cafe+' في '+LV[lvl].n+'، استرح مع كوب كرك. مكافأة الوقت '+num(bonus)+'، ومجموع نقاطك '+num(score)+'.',lvl>=LV.length-1?'النهاية':'المرحلة التالية')}
   const tgt=p.x-VW*0.38;cam+=(tgt-cam)*0.12;cam=Math.max(0,Math.min(L.w*T-VW,cam));
@@ -348,6 +353,18 @@ function cafe(x,b,s,lv){const night=lv.night;c.save();c.translate(x,b);c.scale(s
   glass(262,-34,1);glass(281,-34,1);
   if(night){for(let i=0;i<12;i++){c.fillStyle=['#ffd77a','#ff8a5c','#7fe0d0'][i%3];c.globalAlpha=0.6+0.4*Math.sin(fr*0.1+i);c.beginPath();c.arc(i*20+7,-156+Math.sin(i)*2,3.5,0,7);c.fill()}c.globalAlpha=1}
   c.restore()}
+function teaBreak(){const x=L.cp*T,y=12*T,tx=x+18,ty=y-32;
+  c.fillStyle='#a8322a';c.fillRect(x-36,y-3,150,3);c.fillStyle='#e9c46a';for(let i=0;i<10;i++)c.fillRect(x-32+i*15,y-3,6,3);
+  c.fillStyle='#6b4423';c.fillRect(x-14,y-32,92,7);c.fillStyle='#4e3019';c.fillRect(x-8,y-25,6,25);c.fillRect(x+66,y-25,6,25);c.fillStyle='#8a5a30';c.fillRect(x-14,y-32,92,2);
+  c.strokeStyle='#9aa0a8';c.lineWidth=3;c.beginPath();c.arc(tx-13,ty-13,7,Math.PI*0.5,Math.PI*1.5);c.stroke();
+  c.beginPath();c.moveTo(tx+9,ty-10);c.quadraticCurveTo(tx+18,ty-12,tx+22,ty-24);c.stroke();
+  c.fillStyle='#c4c8ce';c.beginPath();c.ellipse(tx,ty-12,12,12,0,0,7);c.fill();c.fillStyle='#b0b5bc';c.fillRect(tx-8,ty-2,16,2);
+  c.fillStyle='#d6d9de';c.beginPath();c.ellipse(tx-4,ty-16,3,5,-0.4,0,7);c.fill();
+  c.fillStyle='#9aa0a8';c.fillRect(tx-7,ty-26,14,4);c.beginPath();c.arc(tx,ty-28,3,0,7);c.fill();
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5;c.beginPath();for(let i=0;i<=12;i++){const yy=ty-26-i*2,xx=tx+22+Math.sin(fr*0.1+i*0.6)*2.5;i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
+  glass(x+46,ty,1);glass(x+60,ty,1);
+  c.fillStyle='#6b4423';c.fillRect(x+98,y-60,4,60);c.fillStyle=cpOn?'#e9c46a':'#f4efe4';c.fillRect(x+66,y-82,70,26);c.strokeStyle='#6b4423';c.lineWidth=2;c.strokeRect(x+66,y-82,70,26);
+  c.fillStyle='#3b1f12';c.font='400 14px Lalezar,Cairo,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('استراحة شاي',x+101,y-68);c.textBaseline='alphabetic'}
 function bgCafes(lv){const off=cam*0.5,sp=1300;for(let i=Math.floor((off-400)/sp);i<=Math.floor((off+VW)/sp)+1;i++){const x=i*sp-off+520;if(x>-200&&x<VW+20)cafe(x,386,0.6,lv)}}
 function drawTile(v,x,y,tx,ty){
   if(v===1){const lv=LV[lvl];c.fillStyle=lv.soil;c.fillRect(x,y,T+1,T+1);c.fillStyle=lv.dot;if((tx*7+ty*3)%5===0)c.fillRect(x+8,y+18,5,4);if((tx*3+ty*5)%4===0)c.fillRect(x+20,y+24,4,3);
@@ -430,7 +447,7 @@ function draw(){
   const x0=Math.max(0,Math.floor(cm/T)),x1=Math.min(L.w-1,Math.floor((cm+VW)/T));
   for(let ty=0;ty<H;ty++)for(let tx=x0;tx<=x1;tx++){const v=L.g[ty*L.w+tx];if(!v)continue;const b=bumps.get(ty*L.w+tx);drawTile(v,tx*T,ty*T-(b?Math.sin(b/8*Math.PI)*8:0),tx,ty)}
   if(lv.night){c.fillStyle='rgba(16,16,58,.38)';c.fillRect(cm,0,VW,VH)}
-  cafe(L.gx*T-40,12*T,1,lv);
+  cafe(L.gx*T-40,12*T,1,lv);teaBreak();
   for(const it of items)coco(it);
   for(const e of L.en){if(e.x<cm-60||e.x>cm+VW+40)continue;if(e.a||e.sq>0||(e.fl&&e.y<VH+40))(e.t==='b'?crab:e.t==='m'?mosquito:gull)(e)}
   if(P&&P.y<VH+60)fox(P);
