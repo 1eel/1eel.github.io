@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>رحلة اللبان</title>
+<title>ثعلوب ظفار</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="رحلة اللبان">
+<meta name="apple-mobile-web-app-title" content="ثعلوب ظفار">
 <meta name="theme-color" content="#2b1a10">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6e2bf,#1e120c);--ink:light-dark(#2a160c,#f6e2bf);--terra:#c2502e;--tq:#17b8b8;--card:light-dark(#fff4dc,#2c1b12);--h:light-dark(#c2502e,#ff9a6b)}
@@ -82,7 +82,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <div class="pad" dir="ltr"><span><button id="bl" type="button" aria-label="يسار">&#9664;&#xFE0E;</button><button id="br" type="button" aria-label="يمين">&#9654;&#xFE0E;</button></span><button id="bj" class="j" type="button">قفز</button></div>
 <div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><div id="prow" hidden><input id="pname" type="text" maxlength="16" placeholder="اسمك" autocomplete="off" aria-label="اسم اللاعب"><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="الرمز" autocomplete="off" aria-label="الرمز السري من ٤ أرقام"></div><div id="pchips" class="chips" hidden></div><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button></div></div><ol id="ptop" class="ptop" hidden></ol></div>
 <span id="best" hidden></span>
-<div class="rot"><div><b>رحلة اللبان</b>أدِر هاتفك بالعرض لتبدأ اللعب</div></div>
+<div class="rot"><div><b>ثعلوب ظفار</b>أدِر هاتفك بالعرض لتبدأ اللعب</div></div>
 </div>
 <script>
 {
@@ -258,7 +258,7 @@ function renderTop(){const t=tops();if(netTop)for(const x of netTop){const r=t[x
   a.forEach(([n,r],i)=>{const li=document.createElement('li');if(n===player)li.className='me';const x=document.createElement('span');x.textContent=num(i+1)+'. '+chOf(r.ch).e+' '+n;const sm=document.createElement('small');sm.textContent='وصل المرحلة '+num(r.l);x.appendChild(sm);const b=document.createElement('b');b.textContent=num(r.s);li.append(x,b);ptop.appendChild(li)})}
 function players(){try{return JSON.parse(localStorage.getItem('luban-players'))||[]}catch(e){return[]}}
 function addPlayer(n){try{const a=players().filter(x=>x!==n);a.unshift(n);localStorage.setItem('luban-players',JSON.stringify(a.slice(0,8)));localStorage.setItem('luban-last',n)}catch(e){}}
-function showTitle(){st='title';show('رحلة اللبان','اكتب اسمك ورمزًا سريًا من ٤ أرقام لتُحفظ رحلتك باسمك.','ابدأ',null);
+function showTitle(){st='title';show('ثعلوب ظفار','اكتب اسمك ورمزًا سريًا من ٤ أرقام لتُحفظ رحلتك باسمك.','ابدأ',null);
   prow.hidden=false;pname.value=player;ppin.value=pins()[player]||'';const a=players();pchips.textContent='';pchips.hidden=!a.length;
   for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;ppin.value=pins()[n]||'';if(ppin.value.length===4)startWithName();else{ovP.textContent='اكتب رمزك السري ثم اضغط ابدأ.';ppin.focus()}});pchips.appendChild(b)}renderTop();loadNetTop()}
 let checking=false;
