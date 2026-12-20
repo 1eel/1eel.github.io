@@ -252,7 +252,7 @@ function pushSave(keep){if(!sdirty||!player||pin.length!==4)return;let v=null;tr
   try{fetch(SB+'/rest/v1/rpc/save_progress',{method:'POST',keepalive:!!keep,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:player,p_pin:pin,p_save:v})}).then(r=>{if(!r.ok)sdirty=true}).catch(()=>{sdirty=true})}catch(e){sdirty=true}}
 const syncAll=k=>{pushScore(k);pushSave(k)};
 setInterval(syncAll,6000);addEventListener('pagehide',()=>syncAll(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)syncAll(true)});
-function loadNetTop(){const q=f=>fetch(SB+'/rest/v1/scores?select='+f+'&order=score.desc&limit=8',{headers:{apikey:SBK}});try{q('name,score,level,ch').then(r=>r.ok?r:q('name,score,level')).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){netTop=d;if(st==='title')renderTop()}}).catch(()=>{})}catch(e){}}
+function loadNetTop(){const q=f=>fetch(SB+'/rest/v1/scores?select='+f+'&order=score.desc&limit=14',{headers:{apikey:SBK}});try{q('name,score,level,ch').then(r=>r.ok?r:q('name,score,level')).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){netTop=d.filter(x=>!bad(x.name));if(st==='title')renderTop()}}).catch(()=>{})}catch(e){}}
 function renderTop(){const t=tops();if(netTop)for(const x of netTop){const r=t[x.name];if(!r||x.score>r.s)t[x.name]={s:x.score,l:Math.max(x.level,r?r.l:1),ch:x.ch||(r&&r.ch)};else if(x.ch&&x.name!==player)r.ch=x.ch}
   const a=Object.keys(t).map(n=>[n,t[n]]).filter(x=>x[1].s>0).sort((x,y)=>y[1].s-x[1].s).slice(0,5);
   ptop.textContent='';ptop.hidden=!a.length;if(!a.length)return;const h=document.createElement('h3');h.textContent='أفضل اللاعبين';if(netTop){const o=document.createElement('small');o.textContent='مشتركة بين كل الأجهزة';h.appendChild(o)}ptop.appendChild(h);
@@ -263,7 +263,15 @@ function showTitle(){st='title';show('ثعلوب ظفار','اكتب اسمك و
   prow.hidden=false;pname.value=player;ppin.value=pins()[player]||'';const a=players();pchips.textContent='';pchips.hidden=!a.length;
   for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;ppin.value=pins()[n]||'';if(ppin.value.length===4)startWithName();else{ovP.textContent='اكتب رمزك السري ثم اضغط ابدأ.';ppin.focus()}});pchips.appendChild(b)}renderTop();loadNetTop()}
 let checking=false;
-function startWithName(){if(checking)return;const n=(pname.value||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n){ovP.textContent='اكتب اسمك أولًا، ثم اضغط ابدأ.';pname.focus();return}
+const BADS=['شرموط','شرمط','قحب','منيوك','منيك','متناك','نياك','عاهر','ديوث','دياث','قواد','لوطي','خنزير','زباله','مخنث','منايك','كسمك','كسختك','كسامك','كسخت','طيزك','يلعن','fuck','fuk','shit','bitch','pussy','dick','cunt','whore','slut','nigg','porn','sex'],
+ BADW=['كلب','كلبه','كلاب','حمار','حماره','حمير','كس','زب','طيز','خرا','خره','زق','نيك','غبي','غبيه','تافه','حقير','حقيره','حيوان','وسخ','سافل','عرص','خول','زامل','بقره','جحش','قذر','gay','dumb','stupid','idiot','kys'];
+function bad(n){let t=String(n||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/0/g,'o').replace(/1|!|\|/g,'i').replace(/3/g,'e').replace(/4|@/g,'a').replace(/5|\$/g,'s').replace(/7/g,'t').replace(/(.)\1+/g,'$1');
+  const words=t.split(/[^a-z\u0621-\u064A]+/).filter(Boolean),flat=words.join('');
+  if(BADS.some(b=>flat.includes(b)))return true;
+  for(const w of words)for(const v of[w,w.replace(/^(يا|ال|و|ب)/,''),w.replace(/^يال/,'')])if(BADW.includes(v))return true;
+  return BADW.includes(flat)}
+function startWithName(){if(checking)return;const n=(pname.value||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n){ovP.textContent='اكتب اسمك أولًا، ثم اضغط ابدأ.';pname.focus();return}if(bad(n)){ovP.textContent='هذا الاسم غير مسموح، اختر اسمًا ثانيًا 🙂';pname.value='';pname.focus();return}
   const pp=toEn(ppin.value||'');ppin.value=pp;if(pp.length!==4){ovP.textContent='اختر رمزًا سريًا من ٤ أرقام (تحتاجه كل مرة تلعب باسمك).';ppin.focus();return}
   checking=true;ovP.textContent='جارٍ التحقق…';const done=r=>{checking=false;let cs=null;if(r&&typeof r==='object'){cs=r.save||null;r=r.s}if(r==='bad'){ovP.textContent='الرمز غير صحيح لهذا الاسم. جرّب مرة ثانية أو اختر اسمًا آخر.';ppin.value='';ppin.focus();return}enterName(n,pp,r,cs)};
   let fin=false;const to=setTimeout(()=>{if(!fin){fin=true;done('offline')}},5000);
