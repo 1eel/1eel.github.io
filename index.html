@@ -102,8 +102,8 @@ const LV=[
 {n:'شاطئ رخيوت',cafe:'مقهى',cs:'#1d4e89',sky:['#4fb0de','#d8f2fb'],far:'#8a6f55',fy:225,fa:62,sea:'#14a3ad',seaY:312,near:'#ecd59c',sun:'#fff8d6',sy:75,pt:'#7a5232',pf:'#2f9a5a',top:'#f4e0aa',soil:'#d8b476',dot:'#c29c60',cliffs:1,boats:1,boss:1},
 {n:'وادي دوكة',cafe:'مقهى',cs:'#8a3b2e',sky:['#86c2e0','#f4ead0'],far:'#b39872',fy:232,fa:46,near:'#d6bd88',sun:'#fff3c8',sy:70,top:'#dcc28a',soil:'#b08a58',dot:'#97724a',nopalm:1,bag:1,req:25,eagle:1},
 {n:'عين رزات',cafe:'مقهى',cs:'#1d4e89',sky:['#78c0d6','#e4f6ec'],far:'#4f9a62',fy:228,fa:60,sea:'#2f9fb6',seaY:350,spring:1,near:'#3d9a4c',sun:'#fff8d6',sy:72,pt:'#5a4030',pf:'#2b8f48',top:'#62c057',soil:'#6a4a30',dot:'#563a26',pool:1,mos:1},
-{n:'المنطقة المغناطيسية',cafe:'مقهى',cs:'#1f6e5a',sky:['#5b4e9a','#e8dcf4'],far:'#7a6a8e',fy:225,fa:66,near:'#b79a74',sun:'#fff3d6',sy:78,top:'#d8b98a',soil:'#9c7650',dot:'#7f5d3e',nopalm:1,mag:1},
-{n:'سوق الحافة',cafe:'مقهى',cs:'#8a3b2e',sky:['#5fb4e0','#fde9c8'],far:'#d9c29a',fy:246,fa:26,sea:'#2a9fc4',seaY:300,near:'#e9d2a2',sun:'#fff3d0',sy:70,pt:'#7a5232',pf:'#2f9a5a',top:'#e8cf9a',soil:'#c09a64',dot:'#a8824e',souq:1},
+{n:'المنطقة المغناطيسية',cafe:'مقهى',cs:'#1f6e5a',sky:['#5b4e9a','#e8dcf4'],far:'#7a6a8e',fy:225,fa:66,near:'#b79a74',sun:'#fff3d6',sy:78,top:'#d8b98a',soil:'#9c7650',dot:'#7f5d3e',nopalm:1,mag:1,mboss:1},
+{n:'سوق الحافة',cafe:'مقهى',cs:'#8a3b2e',sky:['#5fb4e0','#fde9c8'],far:'#d9c29a',fy:246,fa:26,sea:'#2a9fc4',seaY:300,near:'#e9d2a2',sun:'#fff3d0',sy:70,pt:'#7a5232',pf:'#2f9a5a',top:'#e8cf9a',soil:'#c09a64',dot:'#a8824e',souq:1,cboss:1},
 {n:'غابة وادي حنا',cafe:'مقهى',cs:'#1f6e5a',sky:['#7fb89a','#e3f2dc'],far:'#4a8a5c',fy:215,fa:70,near:'#2f6e3e',sun:'#fff8d6',sy:60,top:'#4fa84a',soil:'#5a3b27',dot:'#47301f',nopalm:1,forest:1,mos:1,kong:1},
 {n:'عقبة حمرير',cafe:'مقهى',cs:'#8a3b2e',sky:['#5aa8d8','#f2e6cc'],far:'#9a8466',fy:200,fa:90,near:'#b39a74',sun:'#fff3d0',sy:70,top:'#55565c',soil:'#8a7560',dot:'#6e5c48',nopalm:1,car:1}];
 
@@ -174,13 +174,15 @@ function gen(n){
   const sx=w-28;for(let i=0;i<6;i++)for(let j=0;j<=i;j++)S(sx+i,11-j,6);
   const cp=Math.floor(w/2);for(let x=cp-4;x<=cp+5;x++){for(let y=0;y<12;y++)S(x,y,0);for(let y=12;y<H;y++)S(x,y,1)}
   for(let i=en.length-1;i>=0;i--){const ex=en[i].x/T;if(ex>cp-9&&ex<cp+10)en.splice(i,1)}
-  let boss=null;if(LV[n].boss||LV[n].eagle||LV[n].kong){for(let x=w-64;x<w-34;x++){for(let y=0;y<12;y++)S(x,y,0);for(let y=12;y<H;y++)S(x,y,1)}
+  let boss=null;if(LV[n].boss||LV[n].eagle||LV[n].kong||LV[n].mboss||LV[n].cboss){for(let x=w-64;x<w-34;x++){for(let y=0;y<12;y++)S(x,y,0);for(let y=12;y<H;y++)S(x,y,1)}
     for(let i=en.length-1;i>=0;i--){const ex=en[i].x/T;if(ex>w-66&&ex<w-30)en.splice(i,1)}
     for(let y=3;y<12;y++)S(w-34,y,6);for(let i=plats.length-1;i>=0;i--)if(plats[i].x0/T>w-70)plats.splice(i,1);
-    boss=LV[n].kong?{t:'Q',x:(w-46)*T,y:12*T-62,w:58,h:62,vx:-1.3,vy:0,a:1,hp:3,hit:0,hop:70,tm:90,L:(w-63)*T,R:(w-34)*T}:LV[n].eagle?{t:'E',x:(w-50)*T,y:4.5*T,w:56,h:30,vx:1.8,vy:0,a:1,hp:3,hit:0,s:'h',tm:150,dd:0,ph:0,stolen:0,hy:4.5*T,L:(w-63)*T,R:(w-35)*T}:{t:'K',x:(w-44)*T,y:12*T-50,w:64,h:50,vx:-1.5,vy:0,a:1,hp:3,hit:0,hop:100,L:(w-63)*T,R:(w-34)*T};en.push(boss)}
+    if(LV[n].mboss)for(let x=w-66;x<w-34;x++)S(x,4,6);
+    if(LV[n].cboss)for(const ax of[w-60,w-41])plats.push({x0:ax*T+4,x:ax*T+4,y0:10*T+6,y:0,w:3*T-8,h:10,amp:0,ax:0,ph:0,sp:0,dx:0,dy:0,bo:1,sq:0,k:ax%4});
+    boss=LV[n].mboss?{t:'M',x:(w-50)*T,y:7*T,w:80,h:58,vx:1.6,vy:0,a:1,hp:3,hit:0,tm:200,ph:0,y0:7.2*T,L:(w-63)*T,R:(w-35)*T}:LV[n].cboss?{t:'C',x:(w-44)*T,y:12*T-48,w:72,h:48,vx:-1,vy:0,a:1,hp:3,hit:0,s:'w',tm:100,L:(w-63)*T,R:(w-35)*T}:LV[n].kong?{t:'Q',x:(w-46)*T,y:12*T-62,w:58,h:62,vx:-1.3,vy:0,a:1,hp:3,hit:0,hop:70,tm:90,L:(w-63)*T,R:(w-34)*T}:LV[n].eagle?{t:'E',x:(w-50)*T,y:4.5*T,w:56,h:30,vx:1.8,vy:0,a:1,hp:3,hit:0,s:'h',tm:150,dd:0,ph:0,stolen:0,hy:4.5*T,L:(w-63)*T,R:(w-35)*T}:{t:'K',x:(w-44)*T,y:12*T-50,w:64,h:50,vx:-1.5,vy:0,a:1,hp:3,hit:0,hop:100,L:(w-63)*T,R:(w-34)*T};en.push(boss)}
   const trees=[];if(LV[n].bag){const G=(x,y)=>g[y*w+x];for(let x=10;x<w-(LV[n].eagle?68:40);x++){if(G(x,12)===1&&G(x-1,12)===1&&G(x+1,12)===1&&[8,9,10,11].every(y=>!G(x,y)&&!G(x-1,y)&&!G(x+1,y))&&(!trees.length||x-trees[trees.length-1].x>=9)&&R()<0.45)trees.push({x,done:0,sh:0})}}
   if(LV[n].mag){let zx=26;while(zx<w-80){const len=ri(16,20+n);
-      if(zx+len>cp-11&&zx<cp+12){zx=cp+14;continue}if(zx+len+4>w-52)break;
+      if(zx+len>cp-11&&zx<cp+12){zx=cp+14;continue}if(zx+len+4>w-74)break;
       for(let x=zx-3;x<zx+len+4;x++){for(let y=0;y<12;y++)S(x,y,0);for(let y=12;y<H;y++)S(x,y,x>=zx&&x<zx+len?0:1)}
       for(let x=zx-1;x<=zx+len;x++){S(x,4,6);if(x%2&&x>zx&&x<zx+len)S(x,6,8)}
       for(let i=en.length-1;i>=0;i--){const ex=en[i].x/T;if(ex>zx-4&&ex<zx+len+4)en.splice(i,1)}
@@ -358,7 +360,7 @@ function act(){const n=performance.now();if(n-lastAct<300)return;lastAct=n;
   else if(st==='pause'){st='play';hide()}
 }
 function newGame(){lives=3;score=0;gems=0;P=null;card(0)}
-function card(n,keep){if(!keep)cpOn=false;startLevel(n);writeSave();st='card';cardT=110;show('المرحلة '+num(n+1),LV[n].n+(LV[n].car?' · سوق السيارة وانتبه للجمال والصخور الطايحة… وفي الأخير السيل بيلحقك، اسرع للمقهى!':LV[n].forest?' · اطلع على الأغصان وانتبه من قرود البابون… وفي آخرها ملك البابون! اقفز على رأسه ٣ مرات.':LV[n].souq?' · نط على مظلات البسطات عشان تطير فوق الجدران، وانتبه من قطاوة السوق!':LV[n].pool?' · نط على الصخور العائمة فوق برك العين، وانتبه للضفادع النطّاطة!':LV[n].mag?' · بين المغناطيسين الحمر تنقلب الجاذبية وتمشي على السقف! انتبه لفتحات السقف.':LV[n].boss?' · في آخرها السرطان العملاق! اقفز على رأسه ٣ مرات.':LV[n].bag?' · اضرب أشجار اللبان من تحت واجمع '+num(LV[n].req)+' لبانة في سلتك، واحمها من العقاب قبل المبخرة!':''),null)}
+function card(n,keep){if(!keep)cpOn=false;startLevel(n);writeSave();st='card';cardT=110;show('المرحلة '+num(n+1),LV[n].n+(LV[n].mboss?' · بين المغناطيسين الحمر تنقلب الجاذبية… وفي الآخر المغناطيس العملاق يقلبها عليك! اضربه ٣ مرات.':LV[n].cboss?' · نط على المظلات وانتبه من القطاوة… وفي الآخر قطوة السوق العملاقة! نط فوقها لما تهجم واضربها ٣ مرات.':LV[n].car?' · سوق السيارة وانتبه للجمال والصخور الطايحة… وفي الأخير السيل بيلحقك، اسرع للمقهى!':LV[n].forest?' · اطلع على الأغصان وانتبه من قرود البابون… وفي آخرها ملك البابون! اقفز على رأسه ٣ مرات.':LV[n].souq?' · نط على مظلات البسطات عشان تطير فوق الجدران، وانتبه من قطاوة السوق!':LV[n].pool?' · نط على الصخور العائمة فوق برك العين، وانتبه للضفادع النطّاطة!':LV[n].mag?' · بين المغناطيسين الحمر تنقلب الجاذبية وتمشي على السقف! انتبه لفتحات السقف.':LV[n].boss?' · في آخرها السرطان العملاق! اقفز على رأسه ٣ مرات.':LV[n].bag?' · اضرب أشجار اللبان من تحت واجمع '+num(LV[n].req)+' لبانة في سلتك، واحمها من العقاب قبل المبخرة!':''),null)}
 function saveBest(){if(score>best){best=score;try{localStorage.setItem('fox-oasis-best',best)}catch(e){}}}
 function win(){st='win';saveBest();keepFin=false;if(player){try{localStorage.setItem(sk(),JSON.stringify({lvl:LV.length,score,gems,lives:Math.max(lives,1),cp:false,tg:prof.tg,ch:prof.ch}))}catch(e){}sdirty=true}show('جبت صلالة كلها!','مجموع نقاطك '+num(score)+' وجمعت '+num(gems)+' حبة لبان. أفضل نتيجة: '+num(best)+'.','العب من جديد')}
 
@@ -409,7 +411,7 @@ function step(){
   const dir=(right()?1:0)-(left()?1:0);
   if(dir){const a=p.on?(Math.sign(p.vx)===-dir?0.8:0.45):0.32;p.vx+=dir*a;p.dir=dir;const vmx=LV[lvl].car?6.6:4.3;if(Math.abs(p.vx)>vmx)p.vx=Math.sign(p.vx)*vmx}
   else{p.vx*=p.on?0.78:0.97;if(Math.abs(p.vx)<0.05)p.vx=0}
-  {const cx=Math.floor((p.x+p.w/2)/T),ng=L.mags.some(z=>cx>=z.a&&cx<z.b)?-1:1;if(ng!==(p.gr||1)){p.gr=ng;p.on=false;p.coy=0;if(ng<0){sfx.jump2();txt(p.x,p.y-20,'مغناطيس!')}}}
+  {const cx=Math.floor((p.x+p.w/2)/T),bm=L.boss&&L.boss.t==='M'&&L.boss.a&&cx>=L.boss.L/T-2&&cx<L.wall,ng=bm?(L.bgr||1):L.mags.some(z=>cx>=z.a&&cx<z.b)?-1:1;if(ng!==(p.gr||1)){p.gr=ng;p.on=false;p.coy=0;if(ng<0&&!bm){sfx.jump2();txt(p.x,p.y-20,'مغناطيس!')}}}
   const gv=p.gr||1;
   for(const pl of L.plats){pl.ph+=pl.sp;const ox=pl.x,oy=pl.y;pl.y=pl.y0+Math.sin(pl.ph)*pl.amp;pl.x=pl.x0+Math.sin(pl.ph*0.7)*pl.ax;pl.dx=oy?pl.x-ox:0;pl.dy=oy?pl.y-oy:0;if(pl.sq>0)pl.sq--}
   if(p.onp&&p.on){p.x+=p.onp.dx;p.y+=p.onp.dy;hitX(p)}
@@ -464,6 +466,25 @@ function step(){
           if(e.hp<=0){e.a=0;e.fl=1;e.vy=-3;score+=4000;txt(e.x,e.y,'هزمت العقاب! ٤٠٠٠');sfx.pow();if(e.stolen){bag+=e.stolen;txt(p.x,p.y-44,'رجع لك '+num(e.stolen)+' لبانة');e.stolen=0}for(let y=0;y<12;y++)if(L.g[y*L.w+L.wall]===6)L.g[y*L.w+L.wall]=0;sfx.brk()}
           else txt(e.x,e.y,'باقي '+num(e.hp))}}
         else if(e.hit<40&&p.inv<=0){if(bag>0){const k=Math.min(5,bag);bag-=k;e.stolen+=k;p.inv=90;sfx.hurt();txt(p.x,p.y-30,'العقاب خطف '+num(k)+'!')}else hurt();if(e.s==='d'){e.s='r';e.vy=-4}}}
+      continue
+    }else if(e.t==='M'){if(e.hit>0)e.hit--;const ang=3-e.hp,g=p.gr||1;e.ph+=0.03+ang*0.01;e.y=e.y0+Math.sin(e.ph)*42;e.x+=e.vx*(1+ang*0.35);if(e.x<e.L){e.x=e.L;e.vx=Math.abs(e.vx)}if(e.x+e.w>e.R){e.x=e.R-e.w;e.vx=-Math.abs(e.vx)}
+      if(p.x>e.L-40&&!p.dead){if(--e.tm===70){L.bwarn=70;sfx.bump()}if(e.tm<=0){L.bgr=-(L.bgr||1);e.tm=230-ang*55;buzz(50);sfx.jump2()}}if(L.bwarn>0)L.bwarn--;
+      if(ovl(p,e)&&!p.dead){
+        if(g>0?(p.vy>0&&p.y+p.h-e.y<24):(p.vy<0&&e.y+e.h-p.y<24)){p.vy=-10*g;p.aj=0;if(e.hit<=0){e.hp--;e.hit=70;sfx.stomp();buzz(e.hp<=0?90:40);
+          if(e.hp<=0){e.a=0;e.fl=1;e.vy=-3;L.bgr=1;score+=5000;txt(e.x,e.y,'هزمت المغناطيس العملاق! ٥٠٠٠');sfx.pow();for(let y=0;y<12;y++)if(L.g[y*L.w+L.wall]===6)L.g[y*L.w+L.wall]=0;sfx.brk()}
+          else txt(e.x,e.y,'باقي '+num(e.hp))}}
+        else if(e.hit<40)hurt()}
+      continue
+    }else if(e.t==='C'){if(e.hit>0)e.hit--;const ang=3-e.hp;
+      e.vy=Math.min(e.vy+0.6,12);e.x+=e.vx;if(e.x<e.L){e.x=e.L;e.vx=Math.abs(e.vx);if(e.s==='d'){e.s='w';e.tm=70-ang*12}}if(e.x+e.w>e.R){e.x=e.R-e.w;e.vx=-Math.abs(e.vx);if(e.s==='d'){e.s='w';e.tm=70-ang*12}}
+      e.y+=e.vy;const er=hitY(e);
+      if(p.x>e.L-60&&!p.dead){if(e.s==='w'){e.vx=Math.sign(p.x-e.x||1)*(0.9+ang*0.3);if(--e.tm<=0){if(Math.random()<0.6){e.s='c';e.tm=34}else if(er.ground){e.vy=-11;e.vx=Math.sign(p.x-e.x||1)*(3+ang);e.tm=60}}}
+        else if(e.s==='c'){e.vx=0;if(--e.tm<=0){e.s='d';e.vx=Math.sign(p.x-e.x||1)*(6.5+ang*0.8);sfx.hurt()}}}
+      if(ovl(p,e)&&!p.dead){
+        if(p.vy>0&&p.y+p.h-e.y<24){p.vy=-11;p.aj=0;if(e.hit<=0){e.hp--;e.hit=70;e.s='w';e.tm=50;sfx.stomp();buzz(e.hp<=0?90:40);
+          if(e.hp<=0){e.a=0;e.fl=1;e.vy=-4;score+=5000;txt(e.x,e.y,'هزمت قطوة السوق العملاقة! ٥٠٠٠');sfx.pow();for(let y=0;y<12;y++)if(L.g[y*L.w+L.wall]===6)L.g[y*L.w+L.wall]=0;sfx.brk()}
+          else txt(e.x,e.y,'باقي '+num(e.hp))}}
+        else if(e.hit<40)hurt()}
       continue
     }else if(e.t==='Q'){if(e.hit>0)e.hit--;const ang=3-e.hp;
       e.vy=Math.min(e.vy+0.6,12);e.x+=e.vx;if(e.x<e.L){e.x=e.L;e.vx=Math.abs(e.vx)}if(e.x+e.w>e.R){e.x=e.R-e.w;e.vx=-Math.abs(e.vx)}
@@ -648,7 +669,7 @@ function eagleD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.
   if(e.stolen>0){gemAt(6,17,0);if(e.stolen>5)gemAt(-2,17,1)}c.restore()}
 function bossD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);c.scale(2.5,2.5);crab({x:-13,y:-13,w:26,h:20,fl:e.fl});
   if(!e.fl){c.fillStyle='#ffd24a';c.beginPath();c.moveTo(-6,-13);c.lineTo(-6,-19);c.lineTo(-3,-16);c.lineTo(0,-21);c.lineTo(3,-16);c.lineTo(6,-19);c.lineTo(6,-13);c.fill()}c.restore()}
-function bossBar(cm){const b=L.boss;if(!b||!b.a||b.x>cm+VW+60||b.x+b.w<cm-60)return;const x=cm+VW/2;c.fillStyle='rgba(40,20,10,.6)';c.fillRect(x-95,104,190,30);c.fillStyle='#fff6e6';c.font='700 13px Cairo,sans-serif';c.textAlign='center';c.fillText(b.t==='E'?'العقاب':b.t==='Q'?'ملك البابون':'السرطان العملاق',x-20,124);
+function bossBar(cm){const b=L.boss;if(!b||!b.a||b.x>cm+VW+60||b.x+b.w<cm-60)return;const x=cm+VW/2;c.fillStyle='rgba(40,20,10,.6)';c.fillRect(x-95,104,190,30);c.fillStyle='#fff6e6';c.font='700 13px Cairo,sans-serif';c.textAlign='center';c.fillText(b.t==='E'?'العقاب':b.t==='Q'?'ملك البابون':b.t==='M'?'المغناطيس':b.t==='C'?'القطوة العملاقة':'السرطان العملاق',x-20,124);
   for(let i=0;i<3;i++){c.fillStyle=i<b.hp?'#e0552b':'rgba(255,255,255,.25)';c.beginPath();c.arc(x+40+i*16,119,6,0,7);c.fill()}}
 function racket(x,y,k,a,g){c.save();c.translate(x,y);if(g<0)c.scale(1,-1);c.rotate(a);c.scale(k,k);
   c.fillStyle='#2b2b2b';c.fillRect(-3,4,6,20);c.fillStyle='#f2c230';c.fillRect(-4,22,8,4);
@@ -691,6 +712,14 @@ function carD(p){if(!heroT(p))return;p.wr=(p.wr||0)+Math.abs(p.vx)*0.12;c.scale(
   c.fillStyle='#e8842c';c.beginPath();c.arc(-9,-28,4,0,7);c.fill();c.beginPath();c.moveTo(-12,-31);c.lineTo(-11,-36);c.lineTo(-8,-32);c.fill();
   for(const wx of[-18,18]){c.save();c.translate(wx,-6);c.fillStyle='#222';c.beginPath();c.arc(0,0,7,0,7);c.fill();c.rotate(p.wr);c.fillStyle='#bbb';c.fillRect(-1,-5,2,10);c.fillRect(-5,-1,10,2);c.restore()}
   c.restore()}
+function magD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2);if(e.fl)c.scale(1,-1);const up=(L.bgr||1)<0;if(up)c.scale(1,-1);c.scale(1.4,1.4);
+  c.lineWidth=16;c.strokeStyle='#c0392b';c.beginPath();c.arc(0,-2,20,0,Math.PI);c.stroke();c.fillStyle='#dfe6ec';c.fillRect(-28,-12,16,12);c.fillRect(12,-12,16,12);
+  c.fillStyle='#fff';c.beginPath();c.arc(-7,8,5,0,7);c.arc(7,8,5,0,7);c.fill();c.fillStyle='#2a0f3a';c.beginPath();c.arc(-6+Math.sign(P.x-e.x),9,2.4,0,7);c.arc(8+Math.sign(P.x-e.x),9,2.4,0,7);c.fill();
+  c.strokeStyle='#2a0f3a';c.lineWidth=2;c.beginPath();c.moveTo(-11,1);c.lineTo(-3,4);c.moveTo(11,1);c.lineTo(3,4);c.stroke();
+  if(fr%6<3){c.strokeStyle='#c9a2ff';c.lineWidth=2;c.beginPath();for(const sx of[-20,20]){c.moveTo(sx,-14);c.lineTo(sx+Math.random()*10-5,-24);c.lineTo(sx+Math.random()*10-5,-32)}c.stroke()}c.restore();
+  if(L.bwarn>0&&(fr>>2)%2){c.fillStyle='rgba(170,110,255,.25)';c.fillRect(e.L,0,e.R-e.L,VH);c.fillStyle='#fff';c.font='800 26px Cairo,sans-serif';c.textAlign='center';c.fillText((L.bgr||1)>0?'⬆ ⬆ ⬆':'⬇ ⬇ ⬇',(e.L+e.R)/2,10*T)}}
+function bigCat(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.s==='c')c.translate(Math.random()*4-2,4);c.scale(2.5,2.4);cat({x:-14,y:-10,w:28,h:20,vx:e.vx||(P.x>e.x?1:-1),fl:e.fl});c.restore();
+  if(e.s==='c'&&e.a){c.fillStyle='#e0402a';c.font='800 24px Cairo,sans-serif';c.textAlign='center';c.fillText('!!',e.x+e.w/2,e.y-14)}}
 function kingD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2+4);c.scale(2.3,2.3);baboon({x:-13,y:-13,w:26,h:26,vx:e.vx,fl:e.fl,ph:fr*0.05,thr:e.thr});
   if(!e.fl){c.scale(e.vx>0?1:-1,1);c.fillStyle='#f2c230';c.beginPath();c.moveTo(-3,-17);c.lineTo(-3,-23);c.lineTo(0,-20);c.lineTo(3,-25);c.lineTo(6,-20);c.lineTo(9,-23);c.lineTo(9,-17);c.closePath();c.fill();c.fillStyle='#c0392b';c.fillRect(2,-19,3,2)}c.restore()}
 function baboon(e){c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.fl)c.scale(1,-1);c.scale(e.vx>0?1:-1,1);const b=Math.sin((e.ph||0)*2)*1.5,th=e.thr>0;
@@ -796,7 +825,7 @@ function draw(){
   for(const it of items)coco(it);
   for(const r of L.rk)if(!r.got&&r.x>cm-40&&r.x<cm+VW+40){const by=Math.sin(fr*0.07+r.x)*4;c.fillStyle='rgba(255,240,120,.35)';c.beginPath();c.arc(r.x+12,r.y+12+by,20+Math.sin(fr*0.15)*3,0,7);c.fill();racket(r.x+12,r.y+14+by,1,-0.3)}
   for(const z of L.zl){c.strokeStyle='rgba(255,245,140,'+(z.t/12)+')';c.lineWidth=3;c.beginPath();c.moveTo(z.x1,z.y1);for(let k=1;k<6;k++){const t=k/6;c.lineTo(z.x1+(z.x2-z.x1)*t+(Math.random()-0.5)*14,z.y1+(z.y2-z.y1)*t+(Math.random()-0.5)*14)}c.lineTo(z.x2,z.y2);c.stroke();c.fillStyle='#fff7a8';c.beginPath();c.arc(z.x2,z.y2,6*z.t/12+2,0,7);c.fill()}
-  for(const e of L.en){if(e.x<cm-60||e.x>cm+VW+40)continue;if(e.a||e.sq>0||(e.fl&&e.y<VH+40))(e.t==='b'?crab:e.t==='K'?bossD:e.t==='Q'?kingD:e.t==='E'?eagleD:e.t==='m'?mosquito:e.t==='g'?frog:e.t==='c'?cat:e.t==='q'?baboon:e.t==='j'?camelE:gull)(e)}
+  for(const e of L.en){if(e.x<cm-60||e.x>cm+VW+40)continue;if(e.a||e.sq>0||(e.fl&&e.y<VH+40))(e.t==='b'?crab:e.t==='K'?bossD:e.t==='Q'?kingD:e.t==='M'?magD:e.t==='C'?bigCat:e.t==='E'?eagleD:e.t==='m'?mosquito:e.t==='g'?frog:e.t==='c'?cat:e.t==='q'?baboon:e.t==='j'?camelE:gull)(e)}
   if(lv.bag)for(const d of drops){if(d.sp&&d.t<60&&(fr>>2)%2)continue;gemAt(d.x+6,d.y+6,0)}
   if(P&&P.y<VH+60){if((P.gr||1)<0&&!P.dead){const cy=P.y+P.h/2;c.save();c.translate(0,cy);c.scale(1,-1);c.translate(0,-cy);hero(P);c.restore()}else hero(P)}if(P&&P.zap>0&&!P.dead&&(P.zap>120||(fr>>3)%2)){const g=P.gr||1;racket(P.x+P.w/2+P.dir*16,P.y+(g>0?6:P.h-6),0.8,P.dir*0.5+Math.sin(fr*0.2)*0.15,g);c.strokeStyle='rgba(255,240,120,.25)';c.lineWidth=2;c.beginPath();c.arc(P.x+P.w/2,P.y+P.h/2,115,0,7);c.stroke()}if(lv.car){for(const r of L.rocks||[]){if(r.warn>0){if((fr>>2)%2){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(r.x+13,12*T-2,16,5,0,0,7);c.fill();c.fillStyle='#e0402a';c.font='800 22px Cairo,sans-serif';c.textAlign='center';c.fillText('!',r.x+13,12*T-40)}}else{c.fillStyle='#8d8378';c.beginPath();c.moveTo(r.x+4,r.y+4);c.lineTo(r.x+20,r.y);c.lineTo(r.x+26,r.y+14);c.lineTo(r.x+18,r.y+26);c.lineTo(r.x+2,r.y+20);c.fill();c.fillStyle='#a79c90';c.fillRect(r.x+8,r.y+6,8,5)}}
     if(L.fl!==undefined){const fx=L.fl;const g=c.createLinearGradient(fx-200,0,fx,0);g.addColorStop(0,'#6b4a2a');g.addColorStop(1,'#a07040');c.fillStyle=g;c.beginPath();c.moveTo(cm-40,VH);c.lineTo(cm-40,12*T-90);for(let y=12*T-90;y<=VH;y+=12)c.lineTo(fx+Math.sin(y*0.08+fr*0.3)*10-(y<12*T-60?(12*T-60-y)*0.6:0),y);c.lineTo(cm-40,VH);c.fill();c.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<7;i++){const y=12*T-88+i*14;c.beginPath();c.arc(fx+Math.sin(fr*0.3+i)*10-(i<3?(3-i)*10:0),y,6+(i%2)*3,0,7);c.fill()}}}
