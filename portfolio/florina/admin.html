@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Florina — الإدارة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root{--ink:#2A1E22;--muted:#6B5A60;--line:#E8DCD8;--bg:#FBF7F4;--rose:#9E1F45;--rose-d:#7A1534;--green:#2F6B4F;--amber:#8A5A12;--soft:#F2E6E3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--rose)}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 120px}
+.wide{max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.brand{font-size:22px;font-weight:700;color:var(--rose)}
+.muted{color:var(--muted);font-size:14px}
+h1{font-size:26px;margin:8px 0 16px;line-height:1.35}
+h2{font-size:18px;margin:20px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.shop{display:flex;gap:14px;align-items:center;width:100%;text-align:right;cursor:pointer;margin-bottom:12px;min-height:96px}
+.shop:hover{border-color:var(--rose)}
+.thumb{width:72px;height:72px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product .pic{height:110px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{color:var(--rose);font-weight:700}
+.btn{border:0;border-radius:14px;background:var(--rose);color:#fff;font-weight:600;min-height:48px;padding:0 18px;cursor:pointer}
+.btn:hover{background:var(--rose-d)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--green)}
+.btn.sm{min-height:44px;padding:0 14px;border-radius:10px;font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:12px;border:0;background:var(--rose);color:#fff;font-size:20px;cursor:pointer}
+.qty button.minus{background:var(--soft);color:var(--ink)}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px 20px}
+.bar .btn{width:100%;max-width:528px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+label{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px;margin-bottom:12px}
+input,textarea,select{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:15px}
+textarea{resize:vertical}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .total{font-weight:700;font-size:17px;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:20px}
+.err{color:#A3172F;font-weight:500;min-height:1.5em}
+.steps{display:flex;flex-direction:column;gap:8px;font-size:15px}
+.done{color:var(--green);font-weight:600}
+.todo{color:#8A7A80}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft)}
+.badge.PAID{background:#FCE7EC;color:var(--rose-d)}
+.badge.ACCEPTED,.badge.READY,.badge.OUT_FOR_DELIVERY{background:#FFF3DC;color:var(--amber)}
+.badge.DELIVERED{background:#E3F0E8;color:var(--green)}
+.badge.REJECTED{background:#eee;color:#555}
+.notice{background:#FFF3DC;border:1px solid #EBD3A6;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{background:#F6EEEB;border-top:0}
+.scroll{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat b{display:block;font-size:24px}
+.hidden{display:none!important}
+.product .row{flex-wrap:wrap}
+.price,.sum div>span:last-child,.sum div>b{white-space:nowrap}
+.pthumb{width:56px;height:56px;border-radius:10px;overflow:hidden}
+.pthumb svg{width:100%;height:100%;display:block}
+
+</style>
+</head>
+<body>
+<div style="background:#fff;border:1px dashed #9E1F45;border-radius:12px;padding:10px 14px;margin:16px auto 0;max-width:1100px;font-size:15px">للدخول: كلمة مرور الإدارة في هذه النسخة التجريبية <b dir="ltr">demo</b></div>
+<main class="wrap wide" id="app"></main>
+<script>
+// Tiny DOM helper: builds elements with textContent only (no innerHTML), so shop or
+// customer text can never inject markup.
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+
+const omr = (v) => `${Number(v).toFixed(3)} ر.ع`;
+
+const STATUS_AR = {
+  PENDING_PAYMENT: 'بانتظار الدفع', PAYMENT_FAILED: 'لم يكتمل الدفع', PAID: 'مدفوع — بانتظار قبول المحل',
+  ACCEPTED: 'قيد التجهيز', READY: 'جاهز', OUT_FOR_DELIVERY: 'في الطريق', DELIVERED: 'تم التوصيل', REJECTED: 'مرفوض — أُعيد المبلغ'
+};
+
+function flowerIcon(color, size = 40) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', color); svg.setAttribute('stroke-width', '2.2');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [cx, cy, r] of [[24, 17, 6], [17, 20, 5], [31, 20, 5]]) {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r); svg.append(c);
+  }
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', 'M24 23v19M24 34c-4-1-7-4-8-8M24 31c4-1 7-3 8-7'); svg.append(p);
+  return svg;
+}
+
+// replaceChildren that accepts nested arrays and skips null/false (like h()).
+function setKids(el, ...kids) {
+  el.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false));
+}
+
+</script>
+<script>
+
+// Talks to the fake server in the parent page.
+const __pending = new Map();
+let __seq = 0;
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (e.source !== window.parent || !d) return;
+  if (d.type === 'api-res' && __pending.has(d.id)) {
+    const p = __pending.get(d.id);
+    __pending.delete(d.id);
+    if (d.ok) p.res(d.data); else { const err = new Error(d.error); err.status = d.status; p.rej(err); }
+  }
+  if (d.type === 'refresh' && window.onDemoRefresh) window.onDemoRefresh();
+});
+function api(path, opts = {}) {
+  const id = ++__seq;
+  return new Promise((res, rej) => {
+    __pending.set(id, { res, rej });
+    window.parent.postMessage({ type: 'api', id, path, method: opts.method || 'GET', body: opts.body || null }, '*');
+  });
+}
+function toast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.setAttribute('role', 'status');
+  t.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#24161C;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font:14px system-ui';
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+</script>
+<script>
+
+const app = document.getElementById('app');
+
+function loginView() {
+  const err = h('div', { class: 'err', role: 'alert' });
+  const form = h('form', { class: 'card', style: 'max-width:420px', onsubmit: async (e) => {
+    e.preventDefault();
+    try { await api('/api/admin/login', { method: 'POST', body: { password: new FormData(form).get('password') } }); load(); }
+    catch (ex) { err.textContent = ex.message; }
+  } },
+    h('label', {}, 'كلمة مرور الإدارة', h('input', { name: 'password', type: 'password', required: true, autocomplete: 'current-password', dir: 'ltr' })),
+    err, h('button', { class: 'btn', type: 'submit' }, 'دخول'));
+  setKids(app, h('div', { class: 'brand' }, 'Florina · الإدارة'), h('h1', {}, 'دخول'), form);
+}
+
+async function load() {
+  let d;
+  try { d = await api('/api/admin/overview'); } catch (e) { if (e.status === 401) return loginView(); throw e; }
+  setKids(app, 
+    h('div', { class: 'brand' }, 'Florina · الإدارة'),
+    d.paymentMode === 'simulator'
+      ? h('div', { class: 'notice' }, 'الدفع في وضع المحاكاة. ضع TAP_SECRET_KEY في الإعدادات لتفعيل Tap الحقيقي.')
+      : h('div', { class: 'notice', style: 'background:#E3F0E8;border-color:#B9D8C5' }, 'الدفع مفعّل عبر Tap: كل دفعة تُقسم تلقائياً بين المحل وحسابك.'),
+    h('h1', {}, 'المحلات والعمولات'),
+    h('div', { class: 'stats' },
+      h('div', { class: 'card stat' }, h('span', { class: 'muted' }, 'إجمالي المبيعات المدفوعة'), h('b', {}, omr(d.totals.sales))),
+      h('div', { class: 'card stat' }, h('span', { class: 'muted' }, 'حُوِّل للمحلات'), h('b', {}, omr(d.totals.share))),
+      h('div', { class: 'card stat' }, h('span', { class: 'muted' }, 'عمولتك'), h('b', { style: 'color:var(--rose)' }, omr(d.totals.commission)))),
+    h('div', { class: 'card scroll' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['المحل', 'رمز الدخول', 'Tap destination id', 'العمولة %', 'التوصيل (ر.ع)', 'طلبات', 'عمولتك', 'كلمة مرور جديدة', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {}, d.shops.map((s) => {
+        const dest = h('input', { value: s.destinationId, placeholder: 'مثال: 123456', dir: 'ltr', style: 'width:150px', 'aria-label': `destination ${s.name}` });
+        const pct = h('input', { type: 'number', step: '0.5', min: '0', max: '50', value: s.commissionPercent, dir: 'ltr', style: 'width:80px', 'aria-label': `عمولة ${s.name}` });
+        const fee = h('input', { type: 'number', step: '0.100', min: '0', value: s.deliveryFee, dir: 'ltr', style: 'width:90px', 'aria-label': `توصيل ${s.name}` });
+        const pass = h('input', { type: 'password', placeholder: '٨ أحرف+', dir: 'ltr', style: 'width:120px', autocomplete: 'new-password', 'aria-label': `كلمة مرور ${s.name}` });
+        return h('tr', {},
+          h('td', {}, h('b', {}, s.name), h('div', { class: 'muted' }, s.area)),
+          h('td', { dir: 'ltr' }, s.loginCode),
+          h('td', {}, dest), h('td', {}, pct), h('td', {}, fee),
+          h('td', {}, s.orders), h('td', {}, omr(s.commission)), h('td', {}, pass),
+          h('td', {}, h('button', { class: 'btn sm', onclick: async () => {
+            try {
+              await api(`/api/admin/shops/${s.id}`, { method: 'PATCH', body: {
+                destinationId: dest.value, commissionPercent: pct.value, deliveryFee: fee.value, newPassword: pass.value || undefined } });
+              load();
+            } catch (e) { toast(e.message); }
+          } }, 'حفظ')));
+      })))),
+    h('p', { class: 'muted' }, 'رقم الوجهة (destination id) يعطيك إياه Tap بعد تسجيل المحل كتاجر فرعي تحت حساب المنصة. بدونه لا يظهر المحل للزبائن في الوضع الحقيقي.')
+  );
+}
+load().catch((e) => setKids(app, h('p', { class: 'err' }, e.message)));
+
+window.onDemoRefresh = () => { if (!app.querySelector('[name=password]')) load().catch(() => {}); };
+
+</script>
+</body>
+</html>

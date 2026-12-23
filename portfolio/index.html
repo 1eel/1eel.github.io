@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أعمال بوالعز</title>
+<meta name="description" content="ألعاب ومواقع من عُمان، تفتحها وتجرّبها من المتصفح.">
+<meta property="og:title" content="أعمال بوالعز">
+<meta property="og:description" content="ألعاب ومواقع من عُمان، تفتحها وتجرّبها من المتصفح.">
+<meta property="og:image" content="https://1eel.github.io/portfolio/img/mario.jpg">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:#dcb878;color:#1c1a14;font:17px/1.7 Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;line-height:1.15;margin:0}
+h2{font-size:clamp(34px,5vw,50px)}
+p{margin:12px 0 0;max-width:52ch}
+img{display:block;max-width:100%}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:6px 26px;margin-top:22px;border:0;border-radius:12px;background:var(--b,#ffcf4a);color:var(--bi,#1c1a14);font:700 17px Cairo,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+.hero{position:relative;height:min(56.1vw,860px);min-height:600px;background:#3fa9dc;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.hero .in{position:relative}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:14px}
+nav a{color:#06293d;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.hero h1{font-size:clamp(64px,10vw,120px);line-height:1;color:#06293d}
+.hero p{color:#06293d;font-weight:700;font-size:clamp(18px,2vw,22px);margin-top:4px;max-width:24ch;line-height:1.5}
+.who{width:max-content;max-width:100%;margin-right:auto}
+
+.band{padding-block:clamp(40px,6vw,80px)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
+.flip>:first-child{order:2}.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.shot{border-radius:14px;width:100%}
+ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+li{padding:2px 14px;border-radius:8px;background:#fff6;font-weight:600;font-size:15px}
+.mario{background:#dcb878;--b:#0f6f66;--bi:#fff}
+.mario .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.chess{background:#0b2529;color:#f6ead6;--b:#c9794a;--bi:#1b0d05}
+.park{background:#f5c518}.park{--b:#14171c;--bi:#fff}
+.tea{background:#7b2412;color:#ffeeda}
+.tea svg{display:block;width:min(100%,340px);margin:auto}
+.soon{display:inline-block;margin-top:22px;padding:8px 20px;border:2px dashed #ffb765;border-radius:12px;font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr}
+.duo>div{padding:clamp(36px,5vw,72px) max(16px,4vw)}
+.duo .shot{margin-bottom:26px}
+.duk{background:#efe3cb;--b:#1d1a14;--bi:#fff}
+.flo{background:#7a1e48;color:#fff;--b:#fff;--bi:#7a1e48}
+footer{background:#0d5a7d;color:#fff;--b:#ffcf4a}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#1c1a14;color:#fff}
+dialog[open]{display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 16px;font-weight:700}
+.top .btn{margin:0;min-height:44px}
+iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:760px){
+ .row,.flip,.mario .row,.duo{grid-template-columns:minmax(0,1fr)}
+ .flip>:first-child{order:0}
+ .hero{height:600px}.hero>img{object-position:6% 100%}.who{margin:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <img src="img/mario.jpg" alt="مشهد من لعبة ثعلوب ظفار: ثعلب على شاطئ الحافة ونخيل ومقهى بوالعز للشاي">
+ <div class="in">
+  <nav aria-label="الأقسام"><a href="#games">الألعاب</a><a href="#graduation">مشروع التخرج</a><a href="#sites">المواقع</a><a href="#contact">تواصل</a></nav>
+  <div class="who"><h1>بوالعز</h1>
+  <p>ألعاب ومواقع من عُمان، تفتحها وتجرّبها من المتصفح.</p></div>
+ </div>
+</header>
+<main>
+<section class="band mario" id="games"><div class="in row">
+ <div><h2>ثعلوب ظفار</h2>
+ <p>«ماريو الظفارية»: لعبة قفز ومغامرات يجمع فيها الثعلب اللبان بين أماكن حقيقية في ظفار، ولكل مرحلة موسيقاها ووحوشها.</p>
+ <a class="btn" href="https://1eel.github.io/" target="_blank" rel="noopener">العب ثعلوب ظفار</a></div>
+ <div><strong>من مراحل اللعبة</strong>
+ <ul><li>شاطئ الحافة</li><li>وادي دربات</li><li>عين رزات</li><li>سهل أتين</li><li>جبال الخريف</li><li>سوق الحافة</li><li>وادي دوكة</li><li>غابة وادي حنا</li><li>عقبة حمرير</li><li>ليل صلالة</li></ul></div>
+</div></section>
+<section class="band chess"><div class="in row">
+ <div><h2>شطرنج بوالعز</h2>
+ <p>رقعة خشبية ثلاثية الأبعاد. العب ضد الكمبيوتر بثلاثة مستويات، أو مع صديق بجانبك، أو ادعُه باسم المستخدم والعبا من جهازين مع محادثة أثناء المباراة.</p>
+ <a class="btn" href="https://1eel.github.io/bualizz-chess/" target="_blank" rel="noopener">العب الشطرنج</a></div>
+ <img class="shot" src="img/chess.jpg" alt="رقعة شطرنج خشبية ثلاثية الأبعاد بقطعها كاملة">
+</div></section>
+<section class="band park"><div class="in row flip">
+ <div><h2>لعبة الباركن</h2>
+ <p>اركن السيارة الحمراء في المربع الأخضر قبل ما تصدم أحد. أربع مراحل بمقود ودواسات وجير أوتوماتيك، باللمس أو بالأسهم.</p>
+ <button class="btn" data-open="parking/index.html" data-name="لعبة الباركن">جرّب اللعبة</button></div>
+ <img class="shot" src="img/parking.jpg" alt="موقف سيارات من الأعلى وسيارة حمراء تبحث عن مكانها">
+</div></section>
+<section class="band tea" id="graduation"><div class="in row">
+ <div><h2>مشروع التخرج: الشاي</h2>
+ <p>مشروع تخرج موضوعه الشاي. تفاصيله وصوره ورابطه تُعرض هنا.</p>
+ <span class="soon">يُضاف قريبًا</span></div>
+ <svg viewBox="0 0 320 300" role="img" aria-label="كأس شاي أحمر يتصاعد منه البخار">
+  <defs><linearGradient id="t" x2="1"><stop stop-color="#f08a2c"/><stop offset="1" stop-color="#c2410c"/></linearGradient><clipPath id="g"><path d="M104 96C104 140 122 156 122 184C122 214 108 224 108 250H212C212 224 198 214 198 184C198 156 216 140 216 96Z"/></clipPath></defs>
+  <ellipse cx="160" cy="268" rx="126" ry="20" fill="#551505"/><ellipse cx="160" cy="258" rx="118" ry="18" fill="#ffe3bd"/><ellipse cx="160" cy="255" rx="76" ry="10" fill="#e9bd86"/>
+  <g clip-path="url(#g)"><path d="M90 80H230V260H90Z" fill="#ffd9b0" opacity=".35"/><path d="M90 118H230V244H90Z" fill="url(#t)"/><path d="M178 118H230V244H178Z" fill="#8f2a08" opacity=".45"/><ellipse cx="160" cy="118" rx="58" ry="8" fill="#ffab55"/><path d="M116 100C117 140 134 158 134 186" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/></g>
+  <ellipse cx="160" cy="96" rx="56" ry="8" fill="none" stroke="#ffcf4a" stroke-width="4"/>
+  <g fill="none" stroke="#ffeeda" stroke-width="7" stroke-linecap="round" opacity=".55"><path d="M136 74C122 56 150 44 136 22"/><path d="M164 70C150 50 180 36 164 10"/><path d="M190 74C176 56 204 44 190 24"/></g>
+ </svg>
+</div></section>
+<section class="duo" id="sites">
+ <div class="duk"><img class="shot" src="img/dukkan.jpg" alt="رف خشبي عليه علب شاي بأسماء مختلفة">
+ <h2>دكان بوالعز</h2><p>متجر شاي تفاعلي: العلب واقفة على رف خشبي، تضغط على العلبة فتكبر، تختار الوزن وتضيفها للحقيبة. الأسعار والتصاميم تجريبية.</p>
+ <button class="btn" data-open="dukkan/index.html" data-name="دكان بوالعز">ادخل الدكان</button></div>
+ <div class="flo"><img class="shot" src="img/florina.jpg" alt="واجهة تطبيق Florina على شاشة هاتف">
+ <h2>Florina</h2><p>نموذج تطبيق يجمع محلات الورد في مسقط بثلاث واجهات: الزبون يطلب، والمحل يقبل الطلب، والإدارة تتابع العمولة. الدفع والبيانات للتجربة فقط.</p>
+ <button class="btn" data-open="florina/index.html" data-name="Florina">جرّب التطبيق</button></div>
+</section>
+</main>
+<footer class="band" id="contact"><div class="in">
+ <h2>تواصل مع بوالعز</h2>
+ <p>شيفرة الألعاب المنشورة موجودة على GitHub.</p>
+ <a class="btn" href="https://github.com/1eel" target="_blank" rel="noopener" dir="ltr">github.com/1eel</a>
+</div></footer>
+<dialog id="view" aria-labelledby="vname"><div class="top"><span id="vname"></span><button class="btn" id="vclose">إغلاق</button></div></dialog>
+<script>
+{
+const d=document.getElementById('view');
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+  const f=document.createElement('iframe');
+  f.src=b.dataset.open;f.title=b.dataset.name;f.allow='fullscreen; autoplay';
+  document.getElementById('vname').textContent=b.dataset.name;
+  d.append(f);d.showModal();
+});
+document.getElementById('vclose').onclick=()=>d.close();
+d.addEventListener('close',()=>d.querySelector('iframe')?.remove());
+}
+</script>
+</body>
+</html>

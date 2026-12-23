@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Florina — لوحة المحل</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root{--ink:#2A1E22;--muted:#6B5A60;--line:#E8DCD8;--bg:#FBF7F4;--rose:#9E1F45;--rose-d:#7A1534;--green:#2F6B4F;--amber:#8A5A12;--soft:#F2E6E3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--rose)}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 120px}
+.wide{max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.brand{font-size:22px;font-weight:700;color:var(--rose)}
+.muted{color:var(--muted);font-size:14px}
+h1{font-size:26px;margin:8px 0 16px;line-height:1.35}
+h2{font-size:18px;margin:20px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.shop{display:flex;gap:14px;align-items:center;width:100%;text-align:right;cursor:pointer;margin-bottom:12px;min-height:96px}
+.shop:hover{border-color:var(--rose)}
+.thumb{width:72px;height:72px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product .pic{height:110px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{color:var(--rose);font-weight:700}
+.btn{border:0;border-radius:14px;background:var(--rose);color:#fff;font-weight:600;min-height:48px;padding:0 18px;cursor:pointer}
+.btn:hover{background:var(--rose-d)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--green)}
+.btn.sm{min-height:44px;padding:0 14px;border-radius:10px;font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:12px;border:0;background:var(--rose);color:#fff;font-size:20px;cursor:pointer}
+.qty button.minus{background:var(--soft);color:var(--ink)}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px 20px}
+.bar .btn{width:100%;max-width:528px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+label{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px;margin-bottom:12px}
+input,textarea,select{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:15px}
+textarea{resize:vertical}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .total{font-weight:700;font-size:17px;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:20px}
+.err{color:#A3172F;font-weight:500;min-height:1.5em}
+.steps{display:flex;flex-direction:column;gap:8px;font-size:15px}
+.done{color:var(--green);font-weight:600}
+.todo{color:#8A7A80}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft)}
+.badge.PAID{background:#FCE7EC;color:var(--rose-d)}
+.badge.ACCEPTED,.badge.READY,.badge.OUT_FOR_DELIVERY{background:#FFF3DC;color:var(--amber)}
+.badge.DELIVERED{background:#E3F0E8;color:var(--green)}
+.badge.REJECTED{background:#eee;color:#555}
+.notice{background:#FFF3DC;border:1px solid #EBD3A6;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{background:#F6EEEB;border-top:0}
+.scroll{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat b{display:block;font-size:24px}
+.hidden{display:none!important}
+.product .row{flex-wrap:wrap}
+.price,.sum div>span:last-child,.sum div>b{white-space:nowrap}
+.pthumb{width:56px;height:56px;border-radius:10px;overflow:hidden}
+.pthumb svg{width:100%;height:100%;display:block}
+
+</style>
+</head>
+<body>
+<div style="background:#fff;border:1px dashed #9E1F45;border-radius:12px;padding:10px 14px;margin:16px auto 0;max-width:1100px;font-size:15px">للدخول: رمز المحل <b dir="ltr">yasmin</b> أو <b dir="ltr">khuwair</b> أو <b dir="ltr">seeb</b>، وكلمة المرور <b dir="ltr">change-me-123</b>. ادخل بالمحل الذي طلبت منه.</div>
+<main class="wrap wide" id="app"></main>
+<script>
+// Tiny DOM helper: builds elements with textContent only (no innerHTML), so shop or
+// customer text can never inject markup.
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+
+const omr = (v) => `${Number(v).toFixed(3)} ر.ع`;
+
+const STATUS_AR = {
+  PENDING_PAYMENT: 'بانتظار الدفع', PAYMENT_FAILED: 'لم يكتمل الدفع', PAID: 'مدفوع — بانتظار قبول المحل',
+  ACCEPTED: 'قيد التجهيز', READY: 'جاهز', OUT_FOR_DELIVERY: 'في الطريق', DELIVERED: 'تم التوصيل', REJECTED: 'مرفوض — أُعيد المبلغ'
+};
+
+function flowerIcon(color, size = 40) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', color); svg.setAttribute('stroke-width', '2.2');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [cx, cy, r] of [[24, 17, 6], [17, 20, 5], [31, 20, 5]]) {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r); svg.append(c);
+  }
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', 'M24 23v19M24 34c-4-1-7-4-8-8M24 31c4-1 7-3 8-7'); svg.append(p);
+  return svg;
+}
+
+// replaceChildren that accepts nested arrays and skips null/false (like h()).
+function setKids(el, ...kids) {
+  el.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false));
+}
+
+</script>
+<script>
+
+// Talks to the fake server in the parent page.
+const __pending = new Map();
+let __seq = 0;
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (e.source !== window.parent || !d) return;
+  if (d.type === 'api-res' && __pending.has(d.id)) {
+    const p = __pending.get(d.id);
+    __pending.delete(d.id);
+    if (d.ok) p.res(d.data); else { const err = new Error(d.error); err.status = d.status; p.rej(err); }
+  }
+  if (d.type === 'refresh' && window.onDemoRefresh) window.onDemoRefresh();
+});
+function api(path, opts = {}) {
+  const id = ++__seq;
+  return new Promise((res, rej) => {
+    __pending.set(id, { res, rej });
+    window.parent.postMessage({ type: 'api', id, path, method: opts.method || 'GET', body: opts.body || null }, '*');
+  });
+}
+function toast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.setAttribute('role', 'status');
+  t.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#24161C;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font:14px system-ui';
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+</script>
+<script>
+// Product illustrations drawn as SVG from a "<kind>:<palette>" code (no photos needed).
+// Only fixed kinds, palettes and numbers go into the markup, never user text.
+const ART = (() => {
+  const P = {
+    red: { a: '#C8102E', b: '#E8475F', d: '#7A0A1D', bg: '#FBE7EA' },
+    pink: { a: '#EE7FA8', b: '#F9C3D6', d: '#B83E70', bg: '#FCEDF3' },
+    white: { a: '#FFFDF8', b: '#F1E9DE', d: '#CDBFAE', bg: '#F1EEE9' },
+    yellow: { a: '#F4BE2A', b: '#FBE38A', d: '#B97A12', bg: '#FDF4DA' },
+    purple: { a: '#8E5BC5', b: '#C6A6E8', d: '#5B2E8C', bg: '#F1EAF9' },
+    peach: { a: '#F4A37A', b: '#FBD2B8', d: '#CD6640', bg: '#FDEEE5' },
+    blue: { a: '#6FA8DC', b: '#BCD9F3', d: '#2F6FA8', bg: '#EAF2FB' },
+    mixed: { a: '#E8475F', b: '#F4BE2A', d: '#8E5BC5', bg: '#FCEFEA' }
+  };
+  const MIX = ['red', 'yellow', 'pink', 'purple', 'peach'];
+  const LEAF = '#3E8A5A', LEAF2 = '#2E6A44';
+  const n = (v) => Math.round(v * 10) / 10;
+
+  function rose(x, y, r, c) {
+    return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${c.a}"/>` +
+      `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.68)}" fill="none" stroke="${c.d}" stroke-opacity=".45" stroke-width="${n(r * 0.14)}"/>` +
+      `<path d="M${n(x - r * 0.35)} ${n(y)}a${n(r * 0.35)} ${n(r * 0.35)} 0 1 1 ${n(r * 0.35)} ${n(r * 0.35)}" fill="none" stroke="${c.d}" stroke-opacity=".55" stroke-width="${n(r * 0.12)}" stroke-linecap="round"/>` +
+      `<circle cx="${n(x - r * 0.35)}" cy="${n(y - r * 0.4)}" r="${n(r * 0.22)}" fill="#fff" fill-opacity=".25"/>`;
+  }
+  function daisy(x, y, r, c) {
+    let s = '';
+    for (let i = 0; i < 8; i++) {
+      const a = (i * 45 * Math.PI) / 180;
+      s += `<ellipse cx="${n(x + Math.cos(a) * r * 0.62)}" cy="${n(y + Math.sin(a) * r * 0.62)}" rx="${n(r * 0.42)}" ry="${n(r * 0.24)}" transform="rotate(${i * 45} ${n(x + Math.cos(a) * r * 0.62)} ${n(y + Math.sin(a) * r * 0.62)})" fill="${c.a}"/>`;
+    }
+    return s + `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.36)}" fill="${c.d}"/>`;
+  }
+  const leaf = (x, y, rx, ry, rot, col = LEAF) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${col}" transform="rotate(${rot} ${n(x)} ${n(y)})"/>`;
+  const colorAt = (pal, i) => (pal === 'mixed' ? P[MIX[i % MIX.length]] : P[pal]);
+  const flowerAt = (pal, i) => (pal === 'yellow' && i % 2 === 0 ? daisy : rose);
+
+  function cluster(pal, cx, cy, w, count, r) {
+    const pts = [];
+    const rows = count > 7 ? 3 : 2;
+    for (let i = 0; i < count; i++) {
+      const row = i % rows, col = Math.floor(i / rows);
+      const cols = Math.ceil(count / rows);
+      pts.push([cx - w / 2 + (w / Math.max(cols - 1, 1)) * col + (row % 2) * r * 0.5, cy - row * r * 1.25 + (col % 2) * r * 0.25]);
+    }
+    let s = '';
+    pts.forEach(([x, y], i) => { s += leaf(x + r * 0.7, y + r * 0.7, r * 0.7, r * 0.3, 35); });
+    pts.forEach(([x, y], i) => { s += flowerAt(pal, i)(x, y, r, colorAt(pal, i)); });
+    return s;
+  }
+
+  const kinds = {
+    bouquet(pal) {
+      const c = P[pal];
+      return leaf(64, 92, 22, 9, -40) + leaf(136, 92, 22, 9, 40) + leaf(100, 70, 9, 24, 0, LEAF2) +
+        cluster(pal, 100, 96, 72, 9, 15) +
+        `<path d="M56 110 L144 110 L112 184 L88 184 Z" fill="#EAD7BF"/><path d="M56 110 L100 118 L88 184 Z" fill="#DCC3A4"/>` +
+        `<path d="M144 110 L100 118 L112 184 Z" fill="#F3E5D3"/>` +
+        `<path d="M88 146 q-18 -10 -22 4 q10 8 22 2 Z M112 146 q18 -10 22 4 q-10 8 -22 2 Z" fill="${c.d}"/><circle cx="100" cy="147" r="6" fill="${c.d}"/>`;
+    },
+    box(pal) {
+      const c = P[pal];
+      const body = pal === 'white' ? '#2A1E22' : '#FFFFFF';
+      return `<ellipse cx="100" cy="168" rx="58" ry="14" fill="#000" fill-opacity=".08"/>` +
+        `<path d="M44 100 L44 160 A56 16 0 0 0 156 160 L156 100 Z" fill="${body}"/><path d="M44 100 L44 160 A56 16 0 0 0 100 176 L100 116 Z" fill="#000" fill-opacity=".05"/>` +
+        `<rect x="44" y="132" width="112" height="9" fill="${c.d}"/>` +
+        `<ellipse cx="100" cy="100" rx="56" ry="16" fill="${LEAF2}"/>` + cluster(pal, 100, 98, 82, 10, 13);
+    },
+    vase(pal) {
+      const c = P[pal];
+      let s = '';
+      const stems = [[70, 62], [86, 48], [100, 40], [114, 48], [130, 62]];
+      stems.forEach(([x, y], i) => {
+        s += `<path d="M100 150 Q${(x + 100) / 2} ${(y + 150) / 2 + 10} ${x} ${y + 10}" stroke="${LEAF}" stroke-width="3.5" fill="none"/>`;
+      });
+      s += leaf(80, 112, 16, 5, -55) + leaf(120, 112, 16, 5, 55);
+      stems.forEach(([x, y], i) => {
+        const k = colorAt(pal, i);
+        s += `<path d="M${x - 11} ${y} Q${x - 12} ${y + 18} ${x} ${y + 20} Q${x + 12} ${y + 18} ${x + 11} ${y} L${x + 6} ${y + 6} L${x} ${y - 4} L${x - 6} ${y + 6} Z" fill="${k.a}"/>` +
+          `<path d="M${x} ${y - 4} L${x - 6} ${y + 6} Q${x - 4} ${y + 16} ${x} ${y + 20} Z" fill="${k.d}" fill-opacity=".25"/>`;
+      });
+      return s + `<path d="M74 120 Q70 150 80 178 L120 178 Q130 150 126 120 Z" fill="${c.b}" fill-opacity=".55" stroke="#fff" stroke-width="2"/>` +
+        `<path d="M84 128 Q82 150 88 170" stroke="#fff" stroke-opacity=".7" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    },
+    basket(pal) {
+      let s = `<path d="M52 112 Q100 20 148 112" fill="none" stroke="#B5844F" stroke-width="7"/>`;
+      s += leaf(58, 108, 18, 7, -30) + leaf(142, 108, 18, 7, 30) + cluster(pal, 100, 106, 84, 11, 13);
+      s += `<path d="M46 112 L154 112 L140 176 L60 176 Z" fill="#C99563"/>`;
+      for (let y = 124; y < 176; y += 13) s += `<path d="M${50 + (y - 112) * 0.2} ${y} L${150 - (y - 112) * 0.2} ${y}" stroke="#A8743F" stroke-width="2.5"/>`;
+      for (let x = 66; x < 140; x += 14) s += `<path d="M${x} 114 L${x + 2} 174" stroke="#A8743F" stroke-width="2" stroke-opacity=".6"/>`;
+      return s;
+    },
+    chocolate(pal) {
+      const c = P[pal];
+      let s = `<ellipse cx="100" cy="170" rx="70" ry="10" fill="#000" fill-opacity=".08"/>` +
+        `<rect x="34" y="70" width="132" height="96" rx="10" fill="#3B2318"/><rect x="40" y="76" width="120" height="84" rx="6" fill="#5A3423"/>`;
+      const shades = ['#7B4A2E', '#4A2A1A', '#C89B6A', '#8F5A36'];
+      let i = 0;
+      for (let y = 92; y < 160; y += 22) for (let x = 56; x < 160; x += 22) { s += `<circle cx="${x}" cy="${y}" r="9" fill="${shades[i++ % 4]}"/><circle cx="${x - 3}" cy="${y - 3}" r="2.5" fill="#fff" fill-opacity=".25"/>`; }
+      return s + `<rect x="34" y="34" width="132" height="30" rx="8" fill="${c.a}" transform="rotate(-8 100 49)"/>` +
+        `<path d="M92 40 q-20 -22 -28 -4 q8 12 28 8 Z M108 40 q20 -22 28 -4 q-8 12 -28 8 Z" fill="${c.d}" transform="rotate(-8 100 49)"/>`;
+    },
+    cake(pal) {
+      const c = P[pal];
+      let s = `<ellipse cx="100" cy="176" rx="74" ry="10" fill="#000" fill-opacity=".08"/><rect x="34" y="166" width="132" height="8" rx="4" fill="#E8DED3"/>` +
+        `<rect x="44" y="118" width="112" height="50" rx="8" fill="#F3DFC8"/><rect x="62" y="78" width="76" height="44" rx="8" fill="#F8E9D8"/>` +
+        `<path d="M44 124 h112 v8 q-7 10 -14 0 q-7 12 -14 0 q-7 10 -14 0 q-7 14 -14 0 q-7 10 -14 0 q-7 12 -14 0 q-7 10 -14 0 q-7 12 -14 0 Z" fill="${c.a}"/>` +
+        `<path d="M62 84 h76 v6 q-6 9 -12 0 q-6 11 -12 0 q-6 9 -12 0 q-6 12 -14 0 q-6 9 -12 0 q-6 10 -14 0 Z" fill="${c.a}"/>`;
+      [[74, 76], [92, 74], [108, 74], [126, 76]].forEach(([x, y], i) => { s += `<circle cx="${x}" cy="${y}" r="6" fill="${i % 2 ? '#C8102E' : c.d}"/>`; });
+      return s + `<rect x="97" y="48" width="6" height="22" rx="2" fill="${c.b}"/><path d="M100 36 q6 8 0 12 q-6 -4 0 -12 Z" fill="#F4BE2A"/>`;
+    },
+    balloons(pal) {
+      const cols = pal === 'mixed' ? [P.red, P.yellow, P.blue] : [P[pal], P[pal], P[pal]];
+      const heart = pal === 'red' || pal === 'pink';
+      let s = '';
+      [[70, 70, -8], [130, 66, 8], [100, 48, 0]].forEach(([x, y, r], i) => {
+        const c = cols[i];
+        s += `<path d="M${x} ${y + 36} Q${x + (100 - x) * 0.4} 140 100 182" stroke="#8A7A80" stroke-width="1.5" fill="none"/>`;
+        s += heart
+          ? `<path d="M${x} ${y + 34} C${x - 44} ${y + 4} ${x - 22} ${y - 34} ${x} ${y - 12} C${x + 22} ${y - 34} ${x + 44} ${y + 4} ${x} ${y + 34} Z" fill="${i === 1 ? c.d : c.a}" transform="rotate(${r} ${x} ${y})"/>`
+          : `<ellipse cx="${x}" cy="${y}" rx="26" ry="32" fill="${c.a}" transform="rotate(${r} ${x} ${y})"/><path d="M${x - 4} ${y + 32} l4 6 l4 -6 Z" fill="${c.d}"/>`;
+        s += `<ellipse cx="${x - 9}" cy="${y - 12}" rx="5" ry="9" fill="#fff" fill-opacity=".35" transform="rotate(25 ${x - 9} ${y - 12})"/>`;
+      });
+      return s;
+    },
+    plant(pal) {
+      const c = P[pal === 'mixed' ? 'peach' : pal];
+      let s = '';
+      for (let i = 0; i < 9; i++) {
+        const a = -90 + (i - 4) * 22;
+        const rad = (a * Math.PI) / 180;
+        s += leaf(100 + Math.cos(rad) * 26, 104 + Math.sin(rad) * 26, 24, 10, a, i % 2 ? LEAF : '#5FA97A');
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = -90 + (i - 2) * 30;
+        const rad = (a * Math.PI) / 180;
+        s += leaf(100 + Math.cos(rad) * 12, 104 + Math.sin(rad) * 12, 13, 6, a, '#7CC395');
+      }
+      return s + `<path d="M62 112 L138 112 L128 176 L72 176 Z" fill="${c.a}"/><rect x="58" y="108" width="84" height="14" rx="4" fill="${c.d}"/>` +
+        `<path d="M76 134 h48" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>`;
+    },
+    gift(pal) {
+      const c = P[pal === 'mixed' ? 'red' : pal];
+      const body = pal === 'white' ? '#EDE6DC' : c.a;
+      return `<ellipse cx="100" cy="174" rx="64" ry="9" fill="#000" fill-opacity=".08"/>` +
+        `<rect x="46" y="92" width="108" height="80" rx="6" fill="${body}"/><rect x="38" y="76" width="124" height="24" rx="6" fill="${body}"/>` +
+        `<rect x="38" y="76" width="124" height="24" rx="6" fill="#000" fill-opacity=".08"/>` +
+        `<rect x="92" y="76" width="16" height="96" fill="${pal === 'white' ? '#C8102E' : '#FFFFFF'}"/>` +
+        `<path d="M100 76 q-34 -40 -44 -10 q8 14 44 10 Z M100 76 q34 -40 44 -10 q-8 14 -44 10 Z" fill="${pal === 'white' ? '#C8102E' : '#FFFFFF'}" stroke="#000" stroke-opacity=".06"/>`;
+    }
+  };
+
+  function svg(code, { bg = true } = {}) {
+    const [k, pal] = String(code || '').split(':');
+    const kind = kinds[k] ? k : 'bouquet';
+    const palette = P[pal] ? pal : 'red';
+    const back = bg ? `<rect width="200" height="200" fill="${P[palette].bg}"/><circle cx="100" cy="112" r="70" fill="#fff" fill-opacity=".55"/>` : '';
+    return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${back}${kinds[kind](palette)}</svg>`;
+  }
+
+  // Returns an element holding the illustration.
+  function el(code, cls = 'art', opts) {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.innerHTML = svg(code, opts); // safe: built only from the fixed lists above
+    return d;
+  }
+  return { svg, el, palettes: Object.keys(P), kinds: Object.keys(kinds) };
+})();
+
+</script>
+<script>
+
+const app = document.getElementById('app');
+const SLOT_AR = { '10-13': '10 ص – 1 م', '13-16': '1 م – 4 م', '16-19': '4 م – 7 م', '19-22': '7 م – 10 م' };
+const ART_AR = { bouquet: 'بوكيه', box: 'بوكس ورد', vase: 'مزهرية', basket: 'سلة' };
+const PAL_AR = { red: 'أحمر', pink: 'وردي', white: 'أبيض', yellow: 'أصفر', purple: 'بنفسجي', peach: 'خوخي', mixed: 'مشكّل', blue: 'أزرق' };
+const CAT_AR = { bouquets: 'باقات', boxes: 'بوكسات ورد', vases: 'مزهريات', baskets: 'سلال ورد' };
+let timer = null;
+let lastPaid = null;
+
+function loginView(msg) {
+  const err = h('div', { class: 'err', role: 'alert' }, msg || '');
+  const form = h('form', { class: 'card', style: 'max-width:420px', onsubmit: async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    try { await api('/api/shop/login', { method: 'POST', body: { code: fd.get('code'), password: fd.get('password') } }); load(); }
+    catch (ex) { err.textContent = ex.message; }
+  } },
+    h('label', {}, 'رمز المحل', h('input', { name: 'code', required: true, autocomplete: 'username', dir: 'ltr' })),
+    h('label', {}, 'كلمة المرور', h('input', { name: 'password', type: 'password', required: true, autocomplete: 'current-password', dir: 'ltr' })),
+    err, h('button', { class: 'btn', type: 'submit' }, 'دخول'));
+  setKids(app, h('div', { class: 'brand' }, 'Florina · للمحلات'), h('h1', {}, 'دخول المحل'), form);
+}
+
+async function act(code, action) {
+  
+  try { await api(`/api/shop/orders/${encodeURIComponent(code)}/${action}`, { method: 'POST' }); load(); }
+  catch (e) { toast(e.message); }
+}
+
+const ACTIONS = {
+  PAID: [['accept', 'قبول', 'btn sm green'], ['reject', 'رفض', 'btn sm ghost']],
+  ACCEPTED: [['ready', 'جاهز', 'btn sm'], ['reject', 'رفض', 'btn sm ghost']],
+  READY: [['out', 'خرج للتوصيل', 'btn sm']],
+  OUT_FOR_DELIVERY: [['delivered', 'تم التسليم', 'btn sm green']]
+};
+
+async function load() {
+  clearTimeout(timer);
+  let me, orders;
+  try { [me, orders] = await Promise.all([api('/api/shop/me'), api('/api/shop/orders')]); }
+  catch (e) { if (e.status === 401) return loginView(); throw e; }
+
+  const newCount = orders.filter((o) => o.status === 'PAID').length;
+  document.title = newCount ? `(${newCount}) طلب جديد — Florina` : 'Florina — لوحة المحل';
+  if (lastPaid !== null && newCount > lastPaid && 'Notification' in window && Notification.permission === 'granted') {
+    new Notification('Florina', { body: 'وصل طلب جديد' });
+  }
+  lastPaid = newCount;
+
+  const toggle = h('label', { style: 'flex-direction:row;align-items:center;gap:8px;margin:0' },
+    h('input', { type: 'checkbox', checked: me.accepting, onchange: async (e) => { await api('/api/shop/settings', { method: 'POST', body: { accepting: e.target.checked } }); } }),
+    'استقبال الطلبات');
+
+  setKids(app, 
+    h('div', { class: 'top' }, h('div', {}, h('div', { class: 'brand' }, 'Florina · للمحلات'), h('div', { class: 'muted' }, `${me.name} — ${me.area}`)),
+      h('div', { style: 'display:flex;gap:12px;align-items:center' }, toggle,
+        h('button', { class: 'btn sm ghost', onclick: async () => { await api('/api/shop/logout', { method: 'POST' }); loginView(); } }, 'خروج'))),
+    me.destinationLinked ? null : h('div', { class: 'notice' }, 'حسابك غير مربوط ببوابة الدفع بعد. تواصل مع إدارة Florina لإكمال تسجيلك لدى Tap.'),
+    h('h1', {}, 'الطلبات'),
+    h('div', { class: 'stats' },
+      h('div', { class: 'card stat' }, h('span', { class: 'muted' }, 'طلبات جديدة'), h('b', {}, newCount)),
+      h('div', { class: 'card stat' }, h('span', { class: 'muted' }, 'إجمالي المبيعات'), h('b', {}, omr(me.totals.sales))),
+      h('div', { class: 'card stat' }, h('span', { class: 'muted' }, `عمولة Florina (${me.commissionPercent}%)`), h('b', {}, omr(me.totals.commission))),
+      h('div', { class: 'card stat' }, h('span', { class: 'muted' }, 'صافي يُحوَّل لحسابك'), h('b', { style: 'color:var(--green)' }, omr(me.totals.share)))),
+    h('div', { class: 'card scroll' }, orders.length ? h('table', {},
+      h('thead', {}, h('tr', {}, ['الطلب', 'الطلب والبطاقة', 'التوصيل إلى', 'الموعد', 'المبلغ / صافيك', 'الحالة', 'إجراء'].map((t) => h('th', {}, t)))),
+      h('tbody', {}, orders.map((o) => h('tr', {},
+        h('td', {}, h('b', {}, o.code), h('div', { class: 'muted' }, o.createdAt)),
+        h('td', {}, o.items,
+          o.cardMessage ? h('div', { class: 'muted' }, `بطاقة: «${o.cardMessage}»`) : null,
+          h('div', { class: 'muted' }, o.hideSender ? 'التوقيع: بدون اسم المرسل' : `من: ${o.sender}`)),
+        h('td', {}, h('b', {}, o.recipient), h('div', { dir: 'ltr', style: 'text-align:right' }, `+968 ${o.recipientPhone}`),
+          o.askRecipient ? h('div', { class: 'badge', style: 'background:#FFF3DC;color:#8A5A12;margin-top:4px' }, 'اتصل بالمستلم لأخذ الموقع') : h('div', { class: 'muted' }, o.address),
+          h('div', { class: 'muted', style: 'margin-top:4px' }, 'المرسل: ', h('span', { dir: 'ltr' }, `+968 ${o.senderPhone}`))),
+        h('td', {}, h('b', {}, o.deliveryDate), h('div', { class: 'muted' }, SLOT_AR[o.deliverySlot] || o.deliverySlot)),
+        h('td', {}, omr(o.total), h('div', { style: 'color:var(--green)' }, omr(o.share))),
+        h('td', {}, h('span', { class: `badge ${o.status}` }, STATUS_AR[o.status])),
+        h('td', {}, h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' },
+          (ACTIONS[o.status] || []).map(([a, label, cls]) => h('button', { class: cls, onclick: () => act(o.code, a) }, label)))))))
+    ) : h('p', { class: 'muted' }, 'لا توجد طلبات بعد.')),
+    h('h2', {}, 'المنتجات والأسعار'),
+    h('div', { class: 'card scroll' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['', 'المنتج', 'السعر (ر.ع)', 'متوفر', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {}, me.products.map((p) => {
+        const price = h('input', { type: 'number', step: '0.001', min: '0.1', value: p.price, style: 'width:120px', dir: 'ltr', 'aria-label': `سعر ${p.name}` });
+        const avail = h('input', { type: 'checkbox', checked: p.available, 'aria-label': `${p.name} متوفر` });
+        const pic = ART.el(p.art, 'pthumb');
+        return h('tr', {}, h('td', { style: 'width:64px' }, pic), h('td', {}, p.name, h('div', { class: 'muted' }, CAT_AR[p.category] || '')), h('td', {}, price), h('td', {}, avail),
+          h('td', {}, h('button', { class: 'btn sm ghost', onclick: async () => {
+            try { await api(`/api/shop/products/${p.id}`, { method: 'PATCH', body: { price: price.value, available: avail.checked } }); load(); } catch (e) { toast(e.message); }
+          } }, 'حفظ')));
+      })))),
+    (() => {
+      const f = h('form', { class: 'card', style: 'margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end', onsubmit: async (e) => {
+        e.preventDefault(); const fd = new FormData(f);
+        try { await api('/api/shop/products', { method: 'POST', body: { name: fd.get('name'), price: fd.get('price'), category: fd.get('category'), art: `${fd.get('kind')}:${fd.get('palette')}`, description: fd.get('description') } }); load(); } catch (ex) { toast(ex.message); }
+      } },
+        h('label', { style: 'margin:0;flex:1;min-width:180px' }, 'منتج جديد', h('input', { name: 'name', required: true })),
+        h('label', { style: 'margin:0' }, 'التصنيف', h('select', { name: 'category' }, me.categories.map((c) => h('option', { value: c.id }, c.name)))),
+        h('label', { style: 'margin:0' }, 'الشكل', h('select', { name: 'kind' }, me.artKinds.map((k) => h('option', { value: k }, ART_AR[k] || k)))),
+        h('label', { style: 'margin:0' }, 'اللون', h('select', { name: 'palette' }, me.palettes.map((k) => h('option', { value: k }, PAL_AR[k] || k)))),
+        h('label', { style: 'margin:0;flex:1 1 100%' }, 'الوصف', h('input', { name: 'description', maxlength: '400' })),
+        h('label', { style: 'margin:0' }, 'السعر (ر.ع)', h('input', { name: 'price', type: 'number', step: '0.001', min: '0.1', required: true, dir: 'ltr', style: 'width:120px' })),
+        h('button', { class: 'btn sm', type: 'submit' }, 'إضافة'));
+      return f;
+    })()
+  );
+  timer = setTimeout(load, 4000);
+}
+load().catch((e) => setKids(app, h('p', { class: 'err' }, e.message)));
+
+window.onDemoRefresh = () => { if (!app.querySelector('[name=password]')) load().catch(() => {}); };
+
+</script>
+</body>
+</html>
