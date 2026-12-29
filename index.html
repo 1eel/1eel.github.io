@@ -43,6 +43,7 @@ canvas{display:block;width:100%;height:100%}
 #ppin{font:700 18px Cairo,sans-serif;width:110px;min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 8px;text-align:center;background:#fff6e6;color:#3b1f12;letter-spacing:4px}
 #pname{font:700 18px Cairo,sans-serif;width:min(100%,200px);min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 14px;margin:0;text-align:center;background:#fff6e6;color:#3b1f12;touch-action:manipulation}
 .ov{overflow:auto}
+#mic{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 88px);left:calc(env(safe-area-inset-left) + 14px);min-height:38px;padding:2px 14px;font-size:14px;background:rgba(40,25,15,.8);color:#fff;border:1px solid rgba(255,255,255,.55)}#mic.on{background:#1f8f4e}#mic.ask{background:#e8783c;animation:mk 1s infinite}@keyframes mk{50%{background:#ffb14a}}
 .rin{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.rin input{font:700 18px Cairo,sans-serif;width:150px;min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 10px;text-align:center;background:#fff6e6;color:#3b1f12}.rin input[hidden],#rvc[hidden]{display:none}
 #rvc{font:700 52px/1.1 Cairo,sans-serif;letter-spacing:14px;padding-left:14px;color:#fff;margin:0 0 12px}#rlv button.on{background:#ffd27a;color:#3b1f12}#rv>div{max-width:620px}#rv p{white-space:pre-line}
 .ovbs .alt{background:transparent;color:#fff6e6;border:2px solid rgba(255,246,230,.7)}
@@ -85,6 +86,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <div class="pad" dir="ltr"><span><button id="bl" type="button" aria-label="يسار">&#9664;&#xFE0E;</button><button id="br" type="button" aria-label="يمين">&#9654;&#xFE0E;</button></span><span><button id="bf" class="f" type="button" aria-label="إطلاق" hidden></button><button id="bj" class="j" type="button">قفز</button></span></div>
 <div class="ov" id="ov"><div><h2 id="ovt"></h2><p id="ovp"></p><div id="prow" hidden><input id="pname" type="text" maxlength="16" placeholder="اسمك" autocomplete="off" aria-label="اسم اللاعب"><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="الرمز" autocomplete="off" aria-label="الرمز السري من ٤ أرقام"></div><div id="pchips" class="chips" hidden></div><div class="ovbs"><button id="ovb" type="button"></button><button id="ovb2" type="button" class="alt" hidden></button><button id="ovb3" type="button" class="alt" hidden>🏁 سباق مع صديق</button></div></div><ol id="ptop" class="ptop" hidden></ol></div>
 <div class="ov" id="rv" hidden><div><h2 id="rvt"></h2><p id="rvp"></p><div id="rvc" dir="ltr" hidden></div><div class="rin"><input id="rname" type="text" maxlength="16" placeholder="اسمك" autocomplete="off" aria-label="اسمك في السباق" hidden><input id="rcode" type="text" inputmode="numeric" maxlength="4" placeholder="رمز السباق" autocomplete="off" aria-label="رمز السباق" hidden></div><div id="rlv" class="chips" hidden></div><div class="ovbs" id="rbs"></div></div></div>
+<button id="mic" type="button" hidden></button><audio id="vo" autoplay playsinline hidden></audio>
 <span id="best" hidden></span>
 <div class="rot"><div><b>ثعلوب ظفار</b>أدِر هاتفك بالعرض لتبدأ اللعب</div></div>
 </div>
@@ -885,7 +887,7 @@ function raceOpen(host,code){raceClose();race={host,code,id:Math.random().toStri
   rConn();rshow('سباق مع صديق','جارٍ الاتصال…',{b:[['إلغاء',raceExit,1]]});}
 function rLobby(){const c=race.code,u='https://1eel.github.io/?r='+c;rshow('رمز السباق','أرسل الرمز لصديقك وخلي اللعبة مفتوحة.\nالمرحلة: '+LV[rLv].n+' · ننتظر صديقك…',{code:c,b:[['أرسل لصديقك',b=>{const t='تعال سابقني في ثعلوب ظفار 🦊🏁 الرمز: '+c;
   if(navigator.share)navigator.share({text:t,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+u).then(()=>{b.textContent='انسخ الرابط ✓'}).catch(()=>{})}],['إلغاء',raceExit,1]]})}
-function raceClose(){if(!race)return;rSend({k:'bye'});const w=race.ws;race.dead=1;clearInterval(race.iv);if(w){w.onclose=w.onmessage=w.onopen=null;try{w.close()}catch(e){}}race=null}
+function raceClose(){if(!race)return;vStop();$('mic').hidden=true;rSend({k:'bye'});const w=race.ws;race.dead=1;clearInterval(race.iv);if(w){w.onclose=w.onmessage=w.onopen=null;try{w.close()}catch(e){}}race=null}
 function raceExit(){raceClose();rv.hidden=true;hc='';lives=3;score=0;gems=0;P=null;cpOn=false;startLevel(0);if(player&&loadSave())home(player);else showTitle()}
 function rConn(){const r=race;if(!r||r.dead)return;if(r.ws){r.ws.onclose=r.ws.onmessage=r.ws.onopen=null;try{r.ws.close()}catch(e){}}
   r.ok=false;r.rx=Date.now();const tp='realtime:race-'+r.code;r.tp=tp;let w;try{w=r.ws=new WebSocket(SB.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+SBK+'&vsn=1.0.0')}catch(e){setTimeout(()=>{if(race===r)rConn()},2000);return}
@@ -900,6 +902,7 @@ function rTick(){const r=race,n=Date.now();
   if(n-(r.hb||0)>20000){r.hb=n;if(r.ws&&r.ws.readyState===1)try{r.ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:'h'}))}catch(e){}}
   if(n-r.rx>45000||(!r.ok&&n-r.rx>9000)){rConn();return}
   if(!r.ok){if((r.ph==='claim'||r.ph==='join')&&n-r.since>9000)$('rvp').textContent='ما قدرنا نتصل. تأكد من الإنترنت، ونحاول مرة ثانية…';return}
+  if(r.op)vTick(n);
   if(r.ph==='claim'){if(n-r.oa>900){r.ph='wait';rLobby()}return}
   const due=ms=>n-r.at>=ms&&(r.at=n);
   if(r.ph==='join'){if(due(1500))rSend({k:'hi',n:r.n,ch:r.ch});if(n-r.since>7000&&!r.slow){r.slow=1;$('rvp').textContent='ما حصلنا صديقك للحين. تأكد من الرمز '+arD(r.code)+'، وخله يفتح اللعبة عنده.'}}
@@ -915,14 +918,16 @@ function rGot(m){const r=race,n=Date.now();if(!m||typeof m.i!=='string'||m.i===r
   if(m.k==='claim'){if(r.host&&r.ph!=='claim')rSend({k:'taken',to:m.i});return}
   if(m.k==='taken'){if(m.to===r.id&&r.ph==='claim')raceOpen(true,rNew());return}
   if(m.k==='hi'){if(!r.host||r.ph==='claim')return;const same=r.op&&r.op.id===m.i;if(r.op&&!same&&!r.gone&&n-r.seen<8000){rSend({k:'full',to:m.i});return}
-    if(same&&r.ph==='go'){rGo();return}r.op={id:m.i,n:cleanN(m.n),ch:chOf(m.ch).k};r.gone=0;r.seen=n;if(!same)r.res={};rGoNew();return}
+    if(same&&r.ph==='go'){rGo();return}r.op={id:m.i,n:cleanN(m.n),ch:chOf(m.ch).k};r.gone=0;r.seen=n;if(!same){r.res={};vStop();r.v2=''}rGoNew();return}
   if(m.k==='full'){if(m.to===r.id&&r.ph==='join'){raceClose();rshow('السباق ممتلئ','هذا السباق فيه شخصين. اطلب من صديقك رمزًا جديدًا.',{b:[['رجوع',raceMenu]]})}return}
   if(m.k==='go'){if(r.host||m.to!==r.id||!Number.isInteger(m.lv)||!Number.isInteger(m.rd)||!LV[m.lv]||(r.op&&r.op.id!==m.i))return;r.seen=n;r.gone=0;if(m.rd<=r.rd){rSend({k:'ok',rd:m.rd});return}
     if(lvH(m.lv)!==m.h){rSend({k:'ver'});rVer();return}
     r.op={id:m.i,n:cleanN(m.n),ch:chOf(m.ch).k};r.rd=m.rd;rLv=m.lv;rSend({k:'ok',rd:m.rd});rStart();return}
   if(!r.op||r.op.id!==m.i)return;r.seen=n;
   if(m.k==='ver'){rVer();return}
-  if(m.k==='bye'){r.gone=1;if(r.ph==='end'||r.ph==='re'||r.ph==='go')rEndUI();else if(st==='play')txt(P.x,P.y-50,'صديقك طلع من السباق');return}
+  if(m.k==='mic'){vPeer(m);return}
+  if(m.k==='sdp'){vSdp(m);return}
+  if(m.k==='bye'){r.gone=1;vStop();if(r.ph==='end'||r.ph==='re'||r.ph==='go')rEndUI();else if(st==='play')txt(P.x,P.y-50,'صديقك طلع من السباق');return}
   if(r.ph==='go'){if(m.rd===r.rd&&(m.k==='ok'||m.k==='p'))rStart();return}
   if(m.k==='re'){if(m.rd===r.rd){r.pre=1;if(r.ph==='re'&&r.host)rGoNew();else if(r.ph==='end')rEndUI()}return}
   if(m.rd!==r.rd)return;
@@ -952,6 +957,33 @@ function raceUI(){const r=race;if(r.ph!=='run'||!P)return;const w=Math.min(250,V
   if(st==='play'&&!r.gone&&Date.now()-Math.max(r.seen,r.t0)>7000){c.font='700 13px Cairo,sans-serif';c.fillStyle='#ffd27a';c.fillText('اتصال صديقك مقطوع…',x+w/2,y+38)}
   if(st==='count'){const n=Math.max(1,Math.ceil((r.t0-Date.now())/1000));c.fillStyle='rgba(40,14,4,.45)';c.fillRect(0,0,VW,VH);c.fillStyle='#ffd27a';c.font='400 130px Lalezar,Cairo,sans-serif';c.fillText(num(Math.min(3,n)),VW/2,VH/2+30);c.font='700 22px Cairo,sans-serif';c.fillStyle='#fff6e6';c.fillText('انت ضد '+r.op.n+' · '+LV[lvl].n,VW/2,VH/2+80)}
   c.restore()}
+// صوت بين المتسابقين (WebRTC مباشر بين الجهازين، يبدأ فقط إذا وافق الاثنين)
+const micB=$('mic'),vid=()=>Math.random().toString(36).slice(2,9);
+function vUI(){const r=race;if(!r||!r.op||r.gone){micB.hidden=true;return}const on=r.v1,o=r.v2,t=r.vm&&Date.now()<r.vmT?r.vm:r.vc?'🎤 متصل · اضغط للإيقاف':on&&o?'🎤 جارٍ الاتصال…':on?'🎤 ننتظر '+r.op.n+' يضغط المايك':o?'🎤 '+r.op.n+' يبي يكلمك، اضغط':'🎤 كلّم '+r.op.n;
+  if(micB.textContent!==t)micB.textContent=t;micB.className=r.vc?'on':o&&!on?'ask':'';micB.hidden=false}
+function vMsg(t){const r=race;if(r){r.vm=t;r.vmT=Date.now()+6000;vUI()}}
+function vPc(){const r=race;if(!r)return;if(r.pc){r.pc.onconnectionstatechange=r.pc.ontrack=null;try{r.pc.close()}catch(e){}}r.pc=null;r.vq='';r.sd=null;r.vc=0;r.vt=0;$('vo').srcObject=null}
+function vStop(){const r=race;if(!r)return;vPc();if(r.ms){for(const t of r.ms.getTracks())t.stop();r.ms=null}r.v1='';r.vg=0}
+function vOff(t){vStop();rSend({k:'mic',v:''});if(t)vMsg(t);else vUI()}
+async function vOn(){const r=race;if(!r||r.vg)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){vMsg('افتح اللعبة من سفاري أو كروم عشان يشتغل الصوت');return}
+  r.vg=1;let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){if(race===r){r.vg=0;vMsg('اسمح للمايكروفون من إعدادات المتصفح')}return}
+  if(race!==r||!r.vg||r.gone){for(const t of ms.getTracks())t.stop();return}
+  r.vg=0;r.ms=ms;r.v1=vid();r.vm='';r.va=0;vUI();vTick(Date.now())}
+micB.addEventListener('click',()=>{initAudio();if(!race)return;if(race.v1)vOff();else vOn()});
+function vPeer(m){const r=race,v=typeof m.v==='string'?m.v.slice(0,12):'';if(v===r.v2)return;const had=r.v2;r.v2=v;if(r.pc)vPc();if(had&&!v&&r.v1)vMsg('🎤 '+r.op.n+' سكّر المايك');if(!had&&v&&!r.v1)sfx.up();r.va=0;vUI()}
+function vTick(n){const r=race;vUI();if(!r.v1)return;
+  if(!r.vc&&n-(r.va||0)>1800){r.va=n;rSend({k:'mic',v:r.v1});if(r.sd&&r.host)rSend(r.sd)}
+  if(!r.v2||r.vc)return;if(!r.vt)r.vt=n;if(n-r.vt>20000){vOff('الصوت ما اشتغل على هالشبكة، جربوا اتصال الواتساب');return}
+  if(r.host&&!r.pc)vMake(r.v1+'|'+r.v2,null)}
+async function vMake(q,offer){const r=race;vPc();r.vq=q;r.vt=Date.now();const pc=r.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}),me=()=>race===r&&r.pc===pc;
+  pc.ontrack=e=>{if(!me())return;const a=$('vo');a.srcObject=e.streams[0]||new MediaStream([e.track]);const p=a.play();if(p)p.catch(()=>{})};
+  pc.onconnectionstatechange=()=>{if(!me())return;const c=pc.connectionState;if(c==='connected'){r.vc=1;r.vm='';r.vt=0;vUI()}else if(c==='failed')vOff('انقطع الصوت، اضغط المايك مرة ثانية');else if(c==='disconnected'){r.vc=0;r.vt=Date.now();vUI()}};
+  try{for(const t of r.ms.getTracks())pc.addTrack(t,r.ms);if(offer)await pc.setRemoteDescription({type:'offer',sdp:offer});await pc.setLocalDescription(offer?await pc.createAnswer():await pc.createOffer());
+    await new Promise(k=>{if(pc.iceGatheringState==='complete')return k();pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')k()});setTimeout(k,2000)});
+    if(!me())return;r.sd={k:'sdp',q,a:offer?1:0,s:pc.localDescription.sdp};rSend(r.sd)}catch(e){if(me())vOff('الصوت ما اشتغل، جربوا اتصال الواتساب')}}
+function vSdp(m){const r=race;if(!r.v1||typeof m.s!=='string'||m.s.length>20000)return;
+  if(r.host){if(m.a&&r.pc&&m.q===r.vq&&r.pc.signalingState==='have-local-offer')r.pc.setRemoteDescription({type:'answer',sdp:m.s}).catch(()=>{})}
+  else if(!m.a){const p=String(m.q).split('|');if(p[1]!==r.v1)return;if(m.q===r.vq){if(r.sd)rSend(r.sd);return}r.v2=p[0];vMake(m.q,m.s)}}
 let rHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)rHid=Date.now();else if(race&&(Date.now()-rHid>3000||!race.ok))rConn()});
 rcode.addEventListener('input',()=>{const v=toEn(rcode.value||'');if(v!==rcode.value)rcode.value=v});
 
