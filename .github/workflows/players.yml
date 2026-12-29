@@ -1,0 +1,44 @@
+# ينبّه صاحب اللعبة بالإيميل لما يسجل لاعب جديد (العدد فقط، بدون أسماء)
+name: new players
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/players.yml']
+permissions:
+  issues: write
+concurrency: players
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      TITLE: تنبيه اللاعبين الجدد
+      URL: https://aulhhsawcazgdqstawrr.supabase.co/rest/v1/scores?select=name
+      KEY: sb_publishable_p2I6LjyFr7sG6QB8Efyrfw_RBGcj_MH
+    steps:
+      - run: |
+          set -euo pipefail
+          now=$(curl -sS -f --retry 3 -D - -o /dev/null -H "apikey: $KEY" -H 'Prefer: count=exact' -H 'Range: 0-0' "$URL" | tr -d '\r' | sed -n 's#^content-range:.*/##Ip')
+          [[ "$now" =~ ^[0-9]+$ ]] || { echo "bad count: $now"; exit 1; }
+          id=$(gh issue list --state open --author 'app/github-actions' --limit 50 --json number,title --jq "[.[]|select(.title==\"$TITLE\")][0].number // empty")
+          if [ -z "$id" ]; then
+            gh issue create --title "$TITLE" --body "العدد: $now
+
+          @$OWNER من الحين بيوصلك إيميل هنا لما يسجل لاعب جديد في ثعلوب ظفار. لا تقفل هذه الصفحة."
+            exit 0
+          fi
+          old=$(gh issue view "$id" --json body --jq .body | sed -n 's/^العدد: \([0-9][0-9]*\).*/\1/p' | head -1)
+          old=${old:-$now}
+          echo "old=$old now=$now"
+          [ "$now" = "$old" ] && exit 0
+          if [ "$now" -gt "$old" ]; then
+            gh issue comment "$id" --body "@$OWNER 🦊 لاعبين جدد: $((now-old)). المجموع الآن $now لاعب."
+          fi
+          gh issue edit "$id" --body "العدد: $now
+
+          @$OWNER بيوصلك إيميل هنا لما يسجل لاعب جديد في ثعلوب ظفار. لا تقفل هذه الصفحة."
