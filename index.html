@@ -1183,7 +1183,9 @@ function rGot(m){const r=race,n=Date.now();if(!m||typeof m.i!=='string'||m.i===r
   if(m.k==='p'&&Array.isArray(m.s)&&m.s.length===8&&m.s.every(Number.isFinite)){const s=m.s;if(!r.g)r.g={x:s[0],y:s[1]};Object.assign(r.g,{tx:s[0],ty:s[1],vx:Math.max(-8,Math.min(8,s[2])),dir:s[3]<0?-1:1,gr:s[4]<0?-1:1,on:!!s[5],dead:s[6]?1:0,rd:s[7]?1:0,pt:0})}
   else if(m.k==='fin'&&Number.isFinite(m.t)&&m.t>0){const f=r.pft===null;r.pft=m.t;if(f&&(r.ph==='run'||r.ph==='end'))rEnd()}}
 function rVer(){raceClose();rshow('نسختين مختلفتين','واحد منكم عنده نسخة قديمة من اللعبة. حدّثوا الصفحة عند الاثنين وجربوا مرة ثانية.',{b:[['حدّث الصفحة',()=>location.reload()],['رجوع',raceMenu,1]]})}
-function rStart(){const r=race;rv.hidden=true;ov.hidden=true;Object.assign(r,{ph:'run',ft:null,pft:null,g:null,pre:0,ls:'',at:0,t0:Date.now()+3300,cn:0});cpOn=false;P=null;score=0;gems=0;lives=3;startLevel(rLv);st='count'}
+// عدّاد السباقات: رقم المرحلة فقط، مرة واحدة لكل سباق، ومن جهاز صاحب الرمز
+function rLog(r){if(!r.host||r.lg)return;r.lg=1;try{fetch(SB+'/rest/v1/rpc/log_race',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_lvl:rLv+1})}).catch(()=>{})}catch(e){}}
+function rStart(){const r=race;rLog(r);rv.hidden=true;ov.hidden=true;Object.assign(r,{ph:'run',ft:null,pft:null,g:null,pre:0,ls:'',at:0,t0:Date.now()+3300,cn:0});cpOn=false;P=null;score=0;gems=0;lives=3;startLevel(rLv);st='count'}
 function raceStep(){const r=race;if(st==='count'){const k=Math.ceil((r.t0-Date.now())/1000);if(k!==r.cn){r.cn=k;if(k>0)sfx.bump();else sfx.up()}if(k<=0){st='play';txt(P.x,P.y-40,'انطلق!')}}
   const g=r.g;if(g&&g.tx!==undefined){if(!g.dead&&g.pt++<30)g.tx+=g.vx;if(Math.abs(g.tx-g.x)>300){g.x=g.tx;g.y=g.ty}g.x+=(g.tx-g.x)*0.25;g.y+=(g.ty-g.y)*0.25}}
 function raceFin(){const r=race;if(r.ft!==null)return;dismount();r.ft=Math.max(1,Date.now()-r.t0);st='race';sfx.clear();rSend({k:'fin',rd:r.rd,t:r.ft});r.at=Date.now();if(r.pft!==null||r.gone){rEnd();return}
