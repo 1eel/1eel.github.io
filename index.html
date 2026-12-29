@@ -403,7 +403,7 @@ const ITEMS=[
 {k:'k',c:'of',n:'الكمة العمانية',g:100},{k:'d',c:'of',n:'الدشداشة والكمة',g:250},{k:'z',c:'of',n:'اللبس الظفاري',g:400},{k:'a',c:'of',n:'المصر والعصا',g:500},{k:'h',c:'of',n:'الخنجر والمصر',g:800},{k:'b',c:'of',n:'بشت العيد',g:1500},
 {k:'A',c:'of',n:'ثعلوبة',g:0},{k:'B',c:'of',n:'الدشداشة المطرزة',g:250},{k:'C',c:'of',n:'العباية والشيلة',g:300},{k:'D',c:'of',n:'ثوب أبو ذيل الظفاري',g:400},{k:'E',c:'of',n:'لبس العروس',g:900},{k:'F',c:'of',n:'لبسة القطوة الوردية',g:600},
 {k:'m',c:'of',n:'مظلة الخريف',g:150,s:'ينفتح في الخريف (٢١ يونيو)'},{k:'w',c:'of',n:'وشاح العيد الوطني',g:150,s:'ينفتح ١٥ نوفمبر'},{k:'n',c:'pt',n:'فانوس رمضان',g:150,s:'ينفتح في رمضان'},
-{k:'g',c:'of',n:'الكمة الذهبية',e:'اهزم القطوة العملاقة'},{k:'e',c:'of',n:'عباءة البطل',e:'خلّص كل المراحل'},{k:'x',c:'pt',n:'مصباح الكنز',e:'افتح كل الغرف السرية'},
+{k:'g',c:'of',n:'الكمة الذهبية',e:'أطعم القطوة العملاقة'},{k:'e',c:'of',n:'عباءة البطل',e:'خلّص كل المراحل'},{k:'x',c:'pt',n:'مصباح الكنز',e:'افتح كل الغرف السرية'},
 {k:'s',c:'tr',n:'دخان البخور',g:50},{k:'r',c:'tr',n:'أثر الورد',g:80},{k:'t',c:'tr',n:'أثر النجوم',g:120},{k:'y',c:'pt',n:'رفيقتك القطوة',g:120},{k:'o',c:'pt',n:'رفيقك الماعز',g:150},{k:'l',c:'xs',n:'شداد الجمل',g:100},{k:'u',c:'xs',n:'كمة السلحفاة',g:100},{k:'c',c:'cl',n:'ألوان المصر والوزار',g:100}];
 const itm=k=>ITEMS.find(q=>q.k===k),owOk=v=>{v=String(v||'');return ITEMS.filter(q=>q.g!==0&&v.includes(q.k)).map(q=>q.k).join('')},has=k=>!k||k==='A'||prof.ow.includes(k),purse=()=>Math.max(0,prof.tg-ITEMS.reduce((a,q)=>a+(q.g&&prof.ow.includes(q.k)?q.g:0),0));
 const pick=(v,c)=>ITEMS.some(q=>q.k===v&&q.c===c)?v:'',ci=v=>Math.max(0,Math.min(6,v|0)),NOLK={of:'',tr:'',pt:'',xs:'',cm:0,cw:0,cr:0};
@@ -612,7 +612,7 @@ function act(){const n=performance.now();if(n-lastAct<300)return;lastAct=n;
   else if(st==='pause'){st='play';hide()}
 }
 function newGame(){lives=3;score=0;gems=0;P=null;card(0)}
-function card(n,keep){if(!keep)cpOn=false;startLevel(n);writeSave();st='card';cardT=keep||LV[n].car||(prof.sr|0)>>n&1?110:190;show('المرحلة '+num(n+1),LV[n].n+(LV[n].wk?' · نط على كفرات السيارات المقلوبة، وانتبه من الكفرات المتدحرجة والزيت والمكائن المعلقة. اجمع '+num(5)+' قطع غيار تصلّح السيارة وتاخذ روح إضافية… وفي الآخر الشيول الغاضب!':LV[n].crow?' · إذا اهتزت النخلة انتبه من النارجيل الطايح، واجمع '+num(5)+' حبات مشلي عشان روح إضافية… وفي الآخر الغراب العملاق!':LV[n].frogk?' · الشلال يدفعك تحت فانتظر لين يخف، والصخر المبلول يزلق… وفي الآخر ملك الضفادع! اقفز فوق الموج واضربه ٣ مرات.':LV[n].mboss?' · بين المغناطيسين الحمر تنقلب الجاذبية… وفي الآخر المغناطيس العملاق يقلبها عليك! اضربه ٣ مرات.':LV[n].smh?' · فوق السحاب! نط على ظهر الوعل يطيّرك فوق الصخور، ولا توقف على الصخر المتشقق لأنه ينهار! اجمع '+num(5)+' آثار للنمر وتاخذ روح إضافية… وفي الآخر النمر العربي! نط فوقه ٣ مرات، وانتبه: كل ضربة يصير أسرع!':LV[n].cboss?' · نط على المظلات وانتبه من القطاوة… وفي الآخر قطوة السوق العملاقة! نط فوقها لما تهجم واضربها ٣ مرات.':LV[n].car?' · سوق السيارة وانتبه للجمال والصخور الطايحة… وفي الأخير السيل بيلحقك، اسرع للمقهى!':LV[n].forest?' · اطلع على الأغصان وانتبه من قرود البابون… وفي آخرها ملك البابون! اقفز على رأسه ٣ مرات.':LV[n].souq?' · نط على مظلات البسطات عشان تطير فوق الجدران، وانتبه من قطاوة السوق!':LV[n].pool?' · نط على الصخور العائمة فوق برك العين، وانتبه للضفادع النطّاطة!':LV[n].mag?' · بين المغناطيسين الحمر تنقلب الجاذبية وتمشي على السقف! انتبه لفتحات السقف.':LV[n].boss?' · في آخرها السرطان العملاق! اقفز على رأسه ٣ مرات.':LV[n].bag?' · اضرب أشجار اللبان من تحت واجمع '+num(LV[n].req)+' لبانة في سلتك، واحمها من العقاب قبل المبخرة!':'')+(LV[n].car?'':'\nالكعك الظفاري المخفي: '+num(kkN(n))+'/'+num(3)+(L.ml?' · وحليب المعذبش يعطيك قوة الإبل!':''))+(LV[n].car?'':(prof.sr|0)>>n&1?'\n🚪 لقيت غرفتها السرية ✓ '+num(secC())+'/'+num(SECN):'\n🚪 في مكان مخفي هنا غرفة سرية فيها كنز… دوّر عليها! '+num(secC())+'/'+num(SECN)),null)}
+function card(n,keep){if(!keep)cpOn=false;startLevel(n);writeSave();st='card';cardT=keep||LV[n].car||(prof.sr|0)>>n&1?110:190;show('المرحلة '+num(n+1),LV[n].n+(LV[n].wk?' · نط على كفرات السيارات المقلوبة، وانتبه من الكفرات المتدحرجة والزيت والمكائن المعلقة. اجمع '+num(5)+' قطع غيار تصلّح السيارة وتاخذ روح إضافية… وفي الآخر الشيول الغاضب!':LV[n].crow?' · إذا اهتزت النخلة انتبه من النارجيل الطايح، واجمع '+num(5)+' حبات مشلي عشان روح إضافية… وفي الآخر الغراب العملاق!':LV[n].frogk?' · الشلال يدفعك تحت فانتظر لين يخف، والصخر المبلول يزلق… وفي الآخر ملك الضفادع! اقفز فوق الموج واضربه ٣ مرات.':LV[n].mboss?' · بين المغناطيسين الحمر تنقلب الجاذبية… وفي الآخر المغناطيس العملاق يقلبها عليك! اضربه ٣ مرات.':LV[n].smh?' · فوق السحاب! نط على ظهر الوعل يطيّرك فوق الصخور، ولا توقف على الصخر المتشقق لأنه ينهار! اجمع '+num(5)+' آثار للنمر وتاخذ روح إضافية… وفي الآخر النمر العربي! نط فوقه ٣ مرات، وانتبه: كل ضربة يصير أسرع!':LV[n].cboss?' · نط على المظلات وانتبه من القطاوة… وفي الآخر قطوة السوق الجوعانة! نط فوقها ٣ مرات تاكل ٣ سمكات وتشبع.':LV[n].car?' · سوق السيارة وانتبه للجمال والصخور الطايحة… وفي الأخير السيل بيلحقك، اسرع للمقهى!':LV[n].forest?' · اطلع على الأغصان وانتبه من قرود البابون… وفي آخرها ملك البابون! اقفز على رأسه ٣ مرات.':LV[n].souq?' · نط على مظلات البسطات عشان تطير فوق الجدران، والقطاوة الجوعانة نط فوقها تاخذ سمكة وتروح مبسوطة!':LV[n].pool?' · نط على الصخور العائمة فوق برك العين، وانتبه للضفادع النطّاطة!':LV[n].mag?' · بين المغناطيسين الحمر تنقلب الجاذبية وتمشي على السقف! انتبه لفتحات السقف.':LV[n].boss?' · في آخرها السرطان العملاق! اقفز على رأسه ٣ مرات.':LV[n].bag?' · اضرب أشجار اللبان من تحت واجمع '+num(LV[n].req)+' لبانة في سلتك، واحمها من العقاب قبل المبخرة!':'')+(LV[n].car?'':'\nالكعك الظفاري المخفي: '+num(kkN(n))+'/'+num(3)+(L.ml?' · وحليب المعذبش يعطيك قوة الإبل!':''))+(LV[n].car?'':(prof.sr|0)>>n&1?'\n🚪 لقيت غرفتها السرية ✓ '+num(secC())+'/'+num(SECN):'\n🚪 في مكان مخفي هنا غرفة سرية فيها كنز… دوّر عليها! '+num(secC())+'/'+num(SECN)),null)}
 function saveBest(){if(score>best&&!race&&!cust){best=score;try{localStorage.setItem('fox-oasis-best',best)}catch(e){}}}
 function win(){st='win';earn('e');saveBest();keepFin=false;if(player){try{localStorage.setItem(sk(),JSON.stringify({lvl:LV.length,score,gems,lives:Math.max(lives,1),cp:false,tg:prof.tg,ch:prof.ch,...lkSave()}))}catch(e){}sdirty=true}show('جبت صلالة كلها!','مجموع نقاطك '+num(score)+' وجمعت '+num(gems)+' حبة لبان. أفضل نتيجة: '+num(best)+'.','العب من جديد');backB('🏠 الرئيسية')}
 
@@ -630,7 +630,7 @@ function bump(tx,ty){
   else if(v===2&&(P.pow||P.rd)){setT(tx,ty,0);bumps.delete(k);score+=50;sfx.brk();for(let i=0;i<4;i++)parts.push({k:'d',x:tx*T+8+(i%2)*16,y:ty*T+8+(i>>1)*16,vx:(i%2?2:-2),vy:-7+(i>>1)*2,t:60})}
   else sfx.bump();
   if(tile(tx,ty-1)===8){setT(tx,ty-1,0);addGem(tx*T+16,ty*T-16)}
-  for(const e of L.en)if(e.a&&e.x+e.w>tx*T&&e.x<tx*T+T&&Math.abs(e.y+e.h-ty*T)<6){e.a=0;e.fl=1;e.vy=-6;score+=100;txt(e.x,e.y,num(100))}
+  for(const e of L.en)if(e.a&&e.x+e.w>tx*T&&e.x<tx*T+T&&Math.abs(e.y+e.h-ty*T)<6){if(e.t==='c')catGo(e);else{e.a=0;e.fl=1;e.vy=-6}score+=100;txt(e.x,e.y,(e.t==='c'?'🐟 ':'')+num(100))}
 }
 
 function hitX(o){const y0=Math.floor(o.y/T),y1=Math.floor((o.y+o.h-1)/T);
@@ -645,6 +645,8 @@ function hitY(o){const x0=Math.floor(o.x/T),x1=Math.floor((o.x+o.w-1)/T),r={grou
 const buzz=(()=>{let lb=null;return ms=>{if(sfxOff)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H){H.impact({style:ms>60?'HEAVY':ms>30?'MEDIUM':'LIGHT'});return}
   if(navigator.vibrate){navigator.vibrate(ms);return}
   if(!lb){const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.id='hapx';i.tabIndex=-1;lb=document.createElement('label');lb.htmlFor='hapx';for(const el of[i,lb])el.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none;width:1px;height:1px';document.body.append(i,lb)}lb.click()}catch(e){}}})();
+// القطاوة ما تنقتل: تاخذ سمكة وتروح مبسوطة
+function catGo(e){e.a=0;e.sq=0;e.fl=0;e.run=95;e.rn=P.x+P.w/2>e.x+e.w/2?-1:1;e.vx=e.rn}
 function hitYi(o){const x0=Math.floor(o.x/T),x1=Math.floor((o.x+o.w-1)/T),r={ground:false,head:null};
   if(o.vy<=0){const ty=Math.floor(o.y/T);for(let tx=x0;tx<=x1;tx++)if(solid(tile(tx,ty))){o.y=(ty+1)*T;o.vy=0;r.ground=true;break}}
   else{const ty=Math.floor((o.y+o.h)/T);for(let tx=x0;tx<=x1;tx++)if(solid(tile(tx,ty))){o.y=ty*T-o.h;o.vy=0;r.head=1;break}}
@@ -656,7 +658,7 @@ function bullets(){const p=P;if(p.cd>0)p.cd--;if(p.rc>0)p.rc--;
   for(const b of L.bl){b.x+=b.vx;if(b.x<cam-20||b.x>cam+VW+20||solid(tile(Math.floor((b.x+6)/T),Math.floor((b.y+4)/T)))){b.dead=1;for(let i=0;i<3;i++)parts.push({k:'p',x:b.x+6,y:b.y+4,vx:i-1,vy:0,t:14});continue}
     for(const e of L.en){if(!e.a||!ovl(b.rd?{x:b.x,y:b.y-10,w:12,h:36}:b,e))continue;b.dead=1;
       if(e===L.boss){txt(e.x+e.w/2-12,e.y-8,'ما يأثر! اقفز عليه');sfx.bump()}
-      else{e.a=0;if(e.t==='b'||e.t==='g'||e.t==='c')e.sq=30;else{e.fl=1;e.vy=-3}score+=100;txt(e.x,e.y,num(100));sfx.stomp();buzz(20)}break}}
+      else{if(e.t==='c')catGo(e);else{e.a=0;if(e.t==='b'||e.t==='g')e.sq=30;else{e.fl=1;e.vy=-3}}score+=100;txt(e.x,e.y,(e.t==='c'?'🐟 ':'')+num(100));sfx.stomp();buzz(20)}break}}
   L.bl=L.bl.filter(b=>!b.dead)}
 function gunD(x,y,d,g){c.save();c.translate(x,y);c.scale(d,g);c.fillStyle='#7a4a26';c.beginPath();c.moveTo(-9,0);c.lineTo(-1,0);c.lineTo(-4,12);c.lineTo(-12,11);c.fill();
   c.fillStyle='#4a4f58';c.fillRect(-10,-6,24,7);c.fillStyle='#727985';c.fillRect(-10,-6,24,2);c.fillStyle='#f2c230';c.fillRect(11,-7,4,9);c.fillRect(-6,-2,5,2);c.strokeStyle='#4a4f58';c.lineWidth=1.6;c.beginPath();c.arc(1,3,3.5,0,Math.PI);c.stroke();c.restore()}
@@ -736,7 +738,7 @@ function step(){
   for(const z of L.zl)z.t--;L.zl=L.zl.filter(z=>z.t>0);
   for(const b of L.shots){b.vy+=0.22;b.x+=b.vx;b.y+=b.vy;b.r+=0.2;if(b.y>VH+20||solid(tile(Math.floor((b.x+6)/T),Math.floor((b.y+6)/T))))b.dead=1;else if(!p.dead&&ovl(p,b)){b.dead=1;hurt()}}L.shots=L.shots.filter(b=>!b.dead);
   for(const e of L.en){
-    if(!e.a){if(e.run){e.run--;e.x+=5.5;if(e.y<12*T-e.h)e.y=Math.min(12*T-e.h,e.y+6)}if(e.sq)e.sq--;if(e.fl&&e.y<VH+60){e.vy+=0.5;e.y+=e.vy}continue}
+    if(!e.a){if(e.run){e.run--;e.x+=5.5*(e.rn||1);if(e.y<12*T-e.h)e.y=Math.min(12*T-e.h,e.y+6)}if(e.sq)e.sq--;if(e.fl&&e.y<VH+60){e.vy+=0.5;e.y+=e.vy}continue}
     if(e.x<cam-200||e.x>cam+VW+120)continue;
     if(e.t==='b'||e.t==='c'){
       if(e.t==='c'&&--e.tm<=0&&Math.abs(p.x-e.x)<220&&!p.dead&&e.vy===0){e.vy=-6.5;e.vx=Math.sign(p.x-e.x||-1)*2.4;e.tm=80+Math.floor(Math.random()*60)}
@@ -780,8 +782,8 @@ function step(){
         else if(e.s==='c'){e.vx=0;if(--e.tm<=0){if(e.tk&&e.hp<3&&L.en.filter(q=>q.ty&&q.a&&q.x>e.L-90).length<2){const d=Math.sign(p.x-e.x||1);L.en.push({t:'b',ty:1,x:e.x+e.w/2-13+d*40,y:e.y-20,w:26,h:26,vx:d*3.4,vy:-6,a:1})}e.s='d';e.vx=Math.sign(p.x-e.x||1)*(6.5+ang*0.8);sfx.hurt()}}}
       if(ovl(p,e)&&!p.dead){
         if(p.vy>0&&p.y+p.h-e.y<24){p.vy=-11;p.aj=0;if(e.hit<=0){e.hp--;e.hit=70;e.s='w';e.tm=50;sfx.stomp();buzz(e.hp<=0?90:40);
-          if(e.hp<=0){e.a=0;if(e.lp){e.run=90;L.wv=[]}else{e.fl=1;e.vy=-4}score+=5000;txt(e.x,e.y,e.lp?'تعب النمر ورجع لكهفه! ٥٠٠٠':e.tk?'هزمت الشيول الغاضب! ٧٠٠٠':'هزمت قطوة السوق العملاقة! ٥٠٠٠');if(e.tk)score+=2000;else if(!race&&!e.lp)earn('g');sfx.pow();for(let y=0;y<12;y++)if(L.g[y*L.w+L.wall]===6)L.g[y*L.w+L.wall]=0;sfx.brk()}
-          else txt(e.x,e.y,'باقي '+num(e.hp))}}
+          if(e.hp<=0){e.a=0;if(e.lp){e.run=90;L.wv=[]}else if(!e.tk){e.run=95;e.rn=e.vx=1}else{e.fl=1;e.vy=-4}score+=5000;txt(e.x,e.y,e.lp?'تعب النمر ورجع لكهفه! ٥٠٠٠':e.tk?'هزمت الشيول الغاضب! ٧٠٠٠':'شبعت قطوة السوق وراحت تنام! ٥٠٠٠');if(e.tk)score+=2000;else if(!race&&!e.lp)earn('g');sfx.pow();for(let y=0;y<12;y++)if(L.g[y*L.w+L.wall]===6)L.g[y*L.w+L.wall]=0;sfx.brk()}
+          else txt(e.x,e.y,(e.lp||e.tk?'':'كلت سمكة 🐟 ')+'باقي '+num(e.hp))}}
         else if(e.hit<40)hurt()}
       continue
     }else if(e.t==='Q'){if(e.hit>0)e.hit--;const ang=3-e.hp;
@@ -819,8 +821,8 @@ function step(){
     }else{if(asoHit(p,e,100)){asoGo(p,e);e.a=0;e.fl=1;e.vy=-4;score+=200;buzz(20);txt(e.x,e.y,num(200));sfx.stomp();continue}
       e.ph+=0.05;e.x+=e.vx;e.y=e.by+Math.sin(e.ph)*30;if(Math.abs(e.x-e.x0)>170)e.vx=-e.vx}
     if(ovl(p,e)){
-      if((pwOn(p,'s')||p.mlk>0)&&!p.dead){e.a=0;e.fl=1;e.vy=-6;score+=150;txt(e.x,e.y,num(150));buzz(20);sfx.stomp()}
-      else if(fr-(p.sf||-99)<9||((p.gr||1)>0?(p.vy>0&&p.y+p.h-e.y<18):(p.vy<0&&e.y+e.h-p.y<18))){p.sf=fr;e.a=0;if(e.t==='b'||e.t==='g'||e.t==='c')e.sq=30;else{e.fl=1;e.vy=0}buzz(20);combo++;const pts=(e.t==='g'||e.t==='c'?150:100)*combo;score+=pts;txt(e.x,e.y,num(pts));p.vy=-8.5*(p.gr||1);p.aj=0;sfx.stomp()}
+      if((pwOn(p,'s')||p.mlk>0)&&!p.dead){if(e.t==='c')catGo(e);else{e.a=0;e.fl=1;e.vy=-6}score+=150;txt(e.x,e.y,(e.t==='c'?'🐟 ':'')+num(150));buzz(20);sfx.stomp()}
+      else if(fr-(p.sf||-99)<9||((p.gr||1)>0?(p.vy>0&&p.y+p.h-e.y<18):(p.vy<0&&e.y+e.h-p.y<18))){p.sf=fr;if(e.t==='c')catGo(e);else{e.a=0;if(e.t==='b'||e.t==='g')e.sq=30;else{e.fl=1;e.vy=0}}buzz(20);combo++;const pts=(e.t==='g'||e.t==='c'?150:100)*combo;score+=pts;txt(e.x,e.y,(e.t==='c'?'🐟 ':'')+num(pts));p.vy=-8.5*(p.gr||1);p.aj=0;sfx.stomp()}
       else hurt();
     }
   }
@@ -1099,7 +1101,7 @@ function eagleD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;if(e.cr)return crowD(e);c.s
   if(e.stolen>0){gemAt(6,17,0);if(e.stolen>5)gemAt(-2,17,1)}c.restore()}
 function bossD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);c.scale(2.5,2.5);crab({x:-13,y:-13,w:26,h:20,fl:e.fl});
   if(!e.fl){c.fillStyle='#ffd24a';c.beginPath();c.moveTo(-6,-13);c.lineTo(-6,-19);c.lineTo(-3,-16);c.lineTo(0,-21);c.lineTo(3,-16);c.lineTo(6,-19);c.lineTo(6,-13);c.fill()}c.restore()}
-function bossBar(cm){const b=L.boss;if(!b||!b.a||b.x>cm+VW+60||b.x+b.w<cm-60)return;const x=cm+VW/2;c.fillStyle='rgba(40,20,10,.6)';c.fillRect(x-95,104,190,30);c.fillStyle='#fff6e6';c.font='700 13px Cairo,sans-serif';c.textAlign='center';c.fillText(b.t==='R'?'ملك الضفادع':b.cr?'الغراب العملاق':b.t==='E'?'العقاب':b.t==='Q'?'ملك البابون':b.t==='M'?'المغناطيس':b.t==='C'?b.lp?'النمر العربي':b.tk?'الشيول الغاضب':'القطوة العملاقة':'السرطان العملاق',x-20,124);
+function bossBar(cm){const b=L.boss;if(!b||!b.a||b.x>cm+VW+60||b.x+b.w<cm-60)return;const x=cm+VW/2;c.fillStyle='rgba(40,20,10,.6)';c.fillRect(x-95,104,190,30);c.fillStyle='#fff6e6';c.font='700 13px Cairo,sans-serif';c.textAlign='center';c.fillText(b.t==='R'?'ملك الضفادع':b.cr?'الغراب العملاق':b.t==='E'?'العقاب':b.t==='Q'?'ملك البابون':b.t==='M'?'المغناطيس':b.t==='C'?b.lp?'النمر العربي':b.tk?'الشيول الغاضب':'القطوة الجوعانة':'السرطان العملاق',x-20,124);
   for(let i=0;i<3;i++){c.fillStyle=i<b.hp?'#e0552b':'rgba(255,255,255,.25)';c.beginPath();c.arc(x+40+i*16,119,6,0,7);c.fill()}}
 function pwIco(k,x,y,z){c.save();c.translate(x,y);c.scale(z,z);c.lineJoin='round';c.strokeStyle='#3b1f12';c.lineWidth=2;
   if(k==='m'){c.rotate(-0.5);for(const[w,s]of[[9,'#3b1f12'],[5.5,'#e8442e']]){c.lineWidth=w;c.strokeStyle=s;c.beginPath();c.moveTo(-6,8);c.lineTo(-6,-1);c.arc(0,-1,6,Math.PI,0);c.lineTo(6,8);c.stroke()}c.fillStyle='#fff';c.fillRect(-8.7,4.5,5.4,3.8);c.fillRect(3.3,4.5,5.4,3.8)}
@@ -1308,7 +1310,7 @@ function magD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/
   c.strokeStyle='#2a0f3a';c.lineWidth=2;c.beginPath();c.moveTo(-11,1);c.lineTo(-3,4);c.moveTo(11,1);c.lineTo(3,4);c.stroke();
   if(fr%6<3){c.strokeStyle='#c9a2ff';c.lineWidth=2;c.beginPath();for(const sx of[-20,20]){c.moveTo(sx,-14);c.lineTo(sx+Math.random()*10-5,-24);c.lineTo(sx+Math.random()*10-5,-32)}c.stroke()}c.restore();
   if(L.bwarn>0&&(fr>>2)%2){c.fillStyle='rgba(170,110,255,.25)';c.fillRect(e.L,0,e.R-e.L,VH);c.fillStyle='#fff';c.font='800 26px Cairo,sans-serif';c.textAlign='center';c.fillText((L.bgr||1)>0?'⬆ ⬆ ⬆':'⬇ ⬇ ⬇',(e.L+e.R)/2,10*T)}}
-function bigCat(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.s==='c')c.translate(Math.random()*4-2,4);c.scale(2.5,2.4);cat({x:-14,y:-10,w:28,h:20,vx:e.vx||(P.x>e.x?1:-1),fl:e.fl});c.restore();
+function bigCat(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.s==='c')c.translate(Math.random()*4-2,4);c.scale(2.5,2.4);cat({x:-14,y:-10,w:28,h:20,vx:e.vx||(P.x>e.x?1:-1),fl:e.fl,run:e.run});c.restore();
   if(e.s==='c'&&e.a){c.fillStyle='#e0402a';c.font='800 24px Cairo,sans-serif';c.textAlign='center';c.fillText('!!',e.x+e.w/2,e.y-14)}}
 function kingD(e){if(e.a&&e.hit>0&&(fr>>2)%2)return;c.save();c.translate(e.x+e.w/2,e.y+e.h/2+4);c.scale(2.3,2.3);baboon({x:-13,y:-13,w:26,h:26,vx:e.vx,fl:e.fl,ph:fr*0.05,thr:e.thr});
   if(!e.fl){c.scale(e.vx>0?1:-1,1);c.fillStyle='#f2c230';c.beginPath();c.moveTo(-3,-17);c.lineTo(-3,-23);c.lineTo(0,-20);c.lineTo(3,-25);c.lineTo(6,-20);c.lineTo(9,-23);c.lineTo(9,-17);c.closePath();c.fill();c.fillStyle='#c0392b';c.fillRect(2,-19,3,2)}c.restore()}
@@ -1317,12 +1319,12 @@ function baboon(e){c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.fl)c.scale(1
   c.fillStyle='#9c8f7a';c.beginPath();c.arc(4,-8+b,9,0,7);c.fill();c.fillStyle='#d9a0a0';c.beginPath();c.ellipse(9,-6+b,5,4,0,0,7);c.fill();
   c.fillStyle='#1d1d1d';c.beginPath();c.arc(6,-10+b,1.6,0,7);c.fill();
   c.strokeStyle='#8a7d6a';c.lineWidth=4;c.beginPath();c.moveTo(4,2);c.lineTo(th?14:10,th?-14:10);c.stroke();c.restore()}
-function cat(e){c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.fl)c.scale(1,-1);if(e.sq)c.scale(1.3,0.4);c.scale(e.vx>0?1:-1,1);const r=Math.sin(fr*0.5)*3;
+function cat(e){c.save();if(e.run)c.globalAlpha*=Math.min(1,e.run/30);c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.fl)c.scale(1,-1);if(e.sq)c.scale(1.3,0.4);c.scale(e.vx>0?1:-1,1);const r=Math.sin(fr*0.5)*3;
   c.strokeStyle='#c98a4a';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-12,0);c.quadraticCurveTo(-22,-4,-18,-14+Math.sin(fr*0.2)*3);c.stroke();
   c.fillStyle='#c98a4a';for(const lx of[-8,6])c.fillRect(lx+(lx<0?r:-r)*0.6,4,4,8);c.beginPath();c.ellipse(-1,1,13,7,0,0,7);c.fill();
   c.fillStyle='#a86c34';for(const sx of[-6,-1,4])c.fillRect(sx,-5,2,7);
   c.fillStyle='#d99a58';c.beginPath();c.arc(12,-4,8,0,7);c.fill();c.beginPath();c.moveTo(6,-9);c.lineTo(8,-17);c.lineTo(12,-11);c.moveTo(13,-11);c.lineTo(17,-17);c.lineTo(18,-8);c.fill();
-  c.fillStyle='#2a6b2a';c.beginPath();c.arc(10,-5,1.8,0,7);c.arc(15,-5,1.8,0,7);c.fill();c.fillStyle='#e07a8a';c.fillRect(13,-2,2,2);c.restore()}
+  c.fillStyle='#2a6b2a';c.beginPath();c.arc(10,-5,1.8,0,7);c.arc(15,-5,1.8,0,7);c.fill();c.fillStyle='#e07a8a';c.fillRect(13,-2,2,2);if(e.run){c.fillStyle='#5fa8d3';c.beginPath();c.ellipse(20,2,6,2.8,.15,0,7);c.fill();c.beginPath();c.moveTo(25,2);c.lineTo(30,-1);c.lineTo(29,6);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(16.6,1,.9,0,7);c.fill();c.fillStyle='#ff5f8f';for(let i=0;i<2;i++){const t=(fr*.6+i*14)%28,x=-4+i*9+Math.sin(t*.3)*2,y=-14-t*.7;c.beginPath();c.moveTo(x,y+4);c.bezierCurveTo(x-6,y-1,x-3,y-5,x,y-1.6);c.bezierCurveTo(x+3,y-5,x+6,y-1,x,y+4);c.fill()}}c.restore()}
 function frog(e){c.save();c.translate(e.x+e.w/2,e.y+e.h/2+2);if(e.fl)c.scale(1,-1);if(e.sq)c.scale(1.3,0.4);const air=!e.sq&&e.vy<-1;c.scale((e.vx||1)>0?1:-1,air?1.15:1);
   c.fillStyle='#2f8f3a';c.beginPath();c.ellipse(-8,air?8:6,7,air?7:4,0,0,7);c.fill();c.beginPath();c.ellipse(9,air?8:6,7,air?7:4,0,0,7);c.fill();
   c.fillStyle='#4cbf4a';c.beginPath();c.ellipse(0,0,13,9,0,0,7);c.fill();c.fillStyle='#d9f2a6';c.beginPath();c.ellipse(1,4,8,4,0,0,7);c.fill();
