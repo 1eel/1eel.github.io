@@ -378,6 +378,12 @@ const byE=$('by'),ovB4=$('ovb4');ovB4.addEventListener('click',()=>{initAudio();
 const ovB6=$('ovb6'),backB=t=>{ovB6.textContent=t;ovB6.hidden=false};ovB6.addEventListener('click',()=>{initAudio();st==='choose'||st==='finished'?showTitle():goHome()});
 function goHome(){if(st==='clear'&&!rep){if(lvl>=LV.length-1)win();else{cpOn=false;lvl++;writeSave()}}saveBest();keepFin=rep=false;hc='';lives=3;score=0;gems=0;P=null;cpOn=false;startLevel(0);if(player&&loadSave())home(player,1);else showTitle()}
 const ovB2=$('ovb2');ovB2.addEventListener('click',()=>{initAudio();clearSave();newGame()});
+// الآيفون ما يرسل click إذا فيه إصبع ثاني ماسك زر المشي؛ نكمل الضغطة بأنفسنا إذا ما وصلت
+{const D=new Map();let ck=0,syn=0;const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.closest&&t.closest('button')};
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const b=e.target.closest&&e.target.closest('.ov button,.tools button');if(b)D.set(e.pointerId,{b,x:e.clientX,y:e.clientY})},true);
+document.addEventListener('pointercancel',e=>D.delete(e.pointerId),true);
+document.addEventListener('pointerup',e=>{const d=D.get(e.pointerId);D.delete(e.pointerId);if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>30||at(e)!==d.b)return;const t=performance.now();setTimeout(()=>{if(ck>=t-5||d.b.disabled||!d.b.offsetParent)return;syn=performance.now();d.b.click()},90)},true);
+document.addEventListener('click',e=>{if(!e.isTrusted)return;const n=performance.now();if(n-syn<450){e.preventDefault();e.stopImmediatePropagation();return}ck=n},true)}
 // iPhone: stop pinch and double-tap zoom
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();const b=e.target.closest&&e.target.closest('button');if(n-lastTouch<350&&(!b||b.closest('.pad')))e.preventDefault();lastTouch=n},{passive:false});
