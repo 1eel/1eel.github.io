@@ -251,6 +251,10 @@ function gen(n){
   // تسهيل سهل أتين: جسور أقصر وبدون خنافس فوقها، وواحدة أقل بعد الاستراحة. ورخيوت: درع قبل السرطان العملاق
   if(n===1){for(const x of[43,48,89,94])for(let y=12;y<H;y++)S(x,y,1);for(let i=en.length-1;i>=0;i--){const e=en[i],x=Math.round(e.x/T);if(e.t==='b'&&(e.y<10*T||x===177))en.splice(i,1)}}
   if(n===5||n===14)S(w-66,8,4);
+  // تسهيل المنطقة المغناطيسية: فتحة وحدة في كل سقف (والأول بدون)، طيور وبعوض أقل فيها، ودرعين: بعد الشاي وقبل المغناطيس العملاق
+  if(n===8){mags.forEach((z,i)=>{const o=[];for(let x=z.a;x<z.b;x++)if(!g[4*w+x]&&(x===z.a||g[4*w+x-1]))o.push(x);const k=i?o[o.length>>1]:-9;for(let x=z.a;x<z.b;x++)if(!g[4*w+x]&&(x<k||x>k+1))S(x,4,6);
+      for(let j=en.length-1;j>=0;j--){const e=en[j],q=e.x/T;if(q>z.a-3&&q<z.b+3&&(e.t==='f'||e.t==='m'&&i%2===0))en.splice(j,1)}});
+    for(let y=12;y<H;y++)S(w-65,y,1);S(w-68,8,4);S(cp+8,8,4)}
   let sr=null;if(!LV[n].car){const G=(x,y)=>g[y*w+x],far=(a,x,d,k=T)=>!a.some(q=>Math.abs((q.x0===undefined?q.x:q.x0)/k-x)<d),cs=[];
     for(let x=26;x<w-(boss?76:54);x++){if(Math.abs(x-cp)<13||mags.some(z=>x>z.a-9&&x<z.b+6)||hz.ic.some(z=>x>z[0]-7&&x<z[1]+3)||!far(gk,x+2,4)||!far(rk,x+2,4)||!far(plats,x+1,6)||!far(hz.fp,x+2,6)||!far(hz.wf,x+1,6)||!far(hz.mk,x,3)||!far(trees,x+1,5,1))continue;
       let k=!G(x,7);for(let i=0;i<5&&k;i++){if(G(x+i,12)!==1)k=0;for(let y=8;y<12;y++)if(G(x+i,y))k=0}if(k)cs.push(x)}
@@ -688,8 +692,8 @@ function step(){
         if(p.vy>0&&p.y+p.h-e.y<20){p.vy=-10;p.aj=0;if(e.hit<=0){birdHit(e)}}
         else if(e.hit<40&&p.inv<=0){if(bag>0){const k=Math.min(5,bag);bag-=k;e.stolen+=k;p.inv=90;sfx.hurt();txt(p.x,p.y-30,'العقاب خطف '+num(k)+'!')}else hurt();if(e.s==='d'){e.s='r';e.vy=-4}}}
       continue
-    }else if(e.t==='M'){if(e.hit>0)e.hit--;const ang=3-e.hp,g=p.gr||1;e.ph+=0.03+ang*0.01;e.y=e.y0+Math.sin(e.ph)*42;e.x+=e.vx*(1+ang*0.35);if(e.x<e.L){e.x=e.L;e.vx=Math.abs(e.vx)}if(e.x+e.w>e.R){e.x=e.R-e.w;e.vx=-Math.abs(e.vx)}
-      if(p.x>e.L-40&&!p.dead){if(--e.tm===70){L.bwarn=70;sfx.bump()}if(e.tm<=0){L.bgr=-(L.bgr||1);e.tm=230-ang*55;buzz(50);sfx.jump2()}}if(L.bwarn>0)L.bwarn--;
+    }else if(e.t==='M'){if(e.hit>0)e.hit--;const ang=3-e.hp,g=p.gr||1;e.ph+=0.03+ang*0.01;e.y=e.y0+Math.sin(e.ph)*42;e.x+=e.vx*(1+ang*0.18);if(e.x<e.L){e.x=e.L;e.vx=Math.abs(e.vx)}if(e.x+e.w>e.R){e.x=e.R-e.w;e.vx=-Math.abs(e.vx)}
+      if(p.x>e.L-40&&!p.dead){if(--e.tm===95){L.bwarn=95;sfx.bump()}if(e.tm<=0){L.bgr=-(L.bgr||1);e.tm=310-ang*45;buzz(50);sfx.jump2()}}if(L.bwarn>0)L.bwarn--;
       if(ovl(p,e)&&!p.dead){
         if(g>0?(p.vy>0&&p.y+p.h-e.y<24):(p.vy<0&&e.y+e.h-p.y<24)){p.vy=-10*g;p.aj=0;if(e.hit<=0){e.hp--;e.hit=70;sfx.stomp();buzz(e.hp<=0?90:40);
           if(e.hp<=0){e.a=0;e.fl=1;e.vy=-3;L.bgr=1;score+=5000;txt(e.x,e.y,'هزمت المغناطيس العملاق! ٥٠٠٠');sfx.pow();for(let y=0;y<12;y++)if(L.g[y*L.w+L.wall]===6)L.g[y*L.w+L.wall]=0;sfx.brk()}
