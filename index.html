@@ -82,6 +82,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 #edp{position:absolute;bottom:0;left:0;right:0;display:flex;gap:3px;overflow-x:auto;touch-action:pan-x;padding:4px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) * .5 + 4px) calc(env(safe-area-inset-left) + 8px);background:rgba(40,20,10,.88);scrollbar-width:none}#edp::-webkit-scrollbar{display:none}#edp button{flex:0 0 42px;margin:0;min-height:44px;height:44px;padding:0;border-radius:10px;background:#fff6e6;border:3px solid transparent;font-size:20px;line-height:1;touch-action:pan-x}#edp button:first-child{margin-inline-start:auto}#edp button:last-child{margin-inline-end:auto}#edp button.on{border-color:#e8783c;background:#ffe2a8}#edp canvas{width:38px;height:38px;display:block}
 .stage.ed .hud,.stage.ed .tools,.stage.ed .pad,.stage.ed #by{display:none}
 .rot{display:none}
+#iab{position:fixed;inset:0;z-index:10;display:flex;overflow:auto;background:#0f4a57;color:#fff6e6;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));text-align:center;font:700 17px/1.6 Cairo,sans-serif;touch-action:pan-y}#iab[hidden]{display:none}#iab>div{margin:auto;width:min(100%,460px)}#iab h2{font:400 34px/1.15 Lalezar,Cairo,sans-serif;margin:0 0 6px;color:#ffd27a}#iab p{margin:0 0 12px}#iab ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;text-align:right}#iab li{background:rgba(0,0,0,.25);border-radius:14px;padding:8px 14px}#iab li b{color:#ffd27a}#iabo{background:var(--tq);color:#06302f;border-radius:999px;padding:8px 26px;min-height:44px;text-decoration:none}#iabo[hidden]{display:none}#iab .alt{background:transparent;color:#fff6e6;border:2px solid rgba(255,246,230,.7)}#iab small{display:block;margin-top:12px;font-weight:400;font-size:14px}
 @media (orientation:portrait) and (max-width:900px){.rot{display:grid;position:fixed;inset:0;z-index:9;place-items:center;text-align:center;background:#c2502e;color:#fff6e6;padding:24px;font:700 20px/1.6 Cairo,sans-serif}.rot b{display:block;font:400 40px/1.1 Lalezar,Cairo,sans-serif;margin-bottom:10px}}
 </style>
 </head>
@@ -100,6 +101,16 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <button id="mic" type="button" hidden></button><audio id="vo" autoplay playsinline hidden></audio>
 <span id="best" hidden></span>
 <div class="rot"><div><b>ثعلوب ظفار</b>أدِر هاتفك بالعرض لتبدأ اللعب</div></div>
+<div id="iab" role="dialog" aria-labelledby="iabt" hidden><div><h2 id="iabt">افتحها في المتصفح</h2><p id="iabp"></p><ol><li><b>١.</b> <span id="iab1"></span></li><li><b>٢.</b> اختر <b>«فتح في المتصفح الخارجي»</b></li></ol><div class="ovbs"><a id="iabo" hidden>افتح المتصفح</a><button id="iabc" type="button">انسخ الرابط</button><button id="iabx" type="button" class="alt">كمّل هنا</button></div><small>لعبت من قبل؟ اكتب نفس اسمك ورمزك وتكمل رحلتك.</small></div></div>
+<script>
+// اللعبة مفتوحة من داخل الانستا أو تطبيق مثله: نوجّه اللاعب للمتصفح
+(()=>{const ua=navigator.userAgent,ig=/Instagram/i.test(ua),$=i=>document.getElementById(i);let seen=false;try{seen=sessionStorage.getItem('luban-iab')==='1'}catch(e){}
+if(seen||!(ig||/FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|TikTok/i.test(ua)))return;
+window.iabOn=true;const url=location.href,box=$('iab');$('iabp').textContent=ig?'أنت الحين داخل الانستا، وممكن الشاشة ما تلف معك.':'أنت الحين داخل تطبيق ثاني، وممكن الشاشة ما تلف معك.';$('iab1').textContent=ig?'اضغط النقاط الثلاث ⋯ في زاوية الشاشة فوق':'اضغط زر القائمة ⋯ أو المشاركة';
+if(/Android/i.test(ua)){const a=$('iabo');a.hidden=false;a.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;end'}
+$('iabc').onclick=e=>{const b=e.currentTarget,ok=()=>{b.textContent='تم النسخ ✓ الصقه في المتصفح'},old=()=>{const t=document.createElement('textarea');t.value=url;t.readOnly=true;t.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';box.append(t);t.select();t.setSelectionRange(0,url.length);let k=false;try{k=document.execCommand('copy')}catch(e){}t.remove();if(k)ok();else b.textContent='اكتب: '+location.host};if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,old);else old()};
+$('iabx').onclick=()=>{try{sessionStorage.setItem('luban-iab','1')}catch(e){}window.iabOn=false;box.hidden=true;if(window.iabGo)window.iabGo()};box.hidden=false})();
+</script>
 </div>
 <script>
 {
@@ -303,7 +314,7 @@ const ovB2=$('ovb2');ovB2.addEventListener('click',()=>{initAudio();clearSave();
 // iPhone: stop pinch and double-tap zoom
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();const b=e.target.closest&&e.target.closest('button');if(n-lastTouch<350&&(!b||b.closest('.pad')))e.preventDefault();lastTouch=n},{passive:false});
-document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.ov,#edp'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.ov,#edp,#iab'))e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // saved progress
 let player='';try{player=localStorage.getItem('luban-last')||''}catch(e){}
@@ -1332,8 +1343,9 @@ let last=performance.now(),acc=0;
 function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}
 startLevel(0);
 showTitle();
-{const q=/[?&]r=(\d{4})(?!\d)/.exec(location.search);if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}raceJoin(q[1])}
- else{const h=/^#m=([\w.-]+)/.exec(location.hash);if(h){try{history.replaceState(null,'',location.pathname)}catch(e){}mapLink(h[1])}}}
+const linkGo=()=>{const q=/[?&]r=(\d{4})(?!\d)/.exec(location.search);if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}raceJoin(q[1])}
+ else{const h=/^#m=([\w.-]+)/.exec(location.hash);if(h){try{history.replaceState(null,'',location.pathname)}catch(e){}mapLink(h[1])}}};
+if(window.iabOn)window.iabGo=linkGo;else linkGo();
 requestAnimationFrame(loop);
 }
 </script>
