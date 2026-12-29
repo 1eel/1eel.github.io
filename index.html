@@ -384,7 +384,7 @@ function pins(){try{return JSON.parse(localStorage.getItem('luban-pins'))||{}}ca
 function setPin(n,v){try{const o=pins();o[n]=v;localStorage.setItem('luban-pins',JSON.stringify(o))}catch(e){}}
 let pin='';const toEn=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
 pname.addEventListener('input',()=>{const v=pins()[pname.value.trim()];if(v)ppin.value=v});
-const CHARS=[{k:'f',n:'الثعلب',e:'🦊',g:0},{k:'w',n:'الثعلب الأبيض',e:'🤍',g:300,og:50},{k:'m',n:'محاد',e:'👳🏼',g:500},{k:'c',n:'الجمل',e:'🐪',g:700,og:150},{k:'t',n:'السلحفاة',e:'🐢',g:1200,og:300}];
+const CHARS=[{k:'f',n:'الثعلب',e:'🦊',g:0},{k:'w',n:'الثعلب الأبيض',e:'🤍',g:300,og:50},{k:'c',n:'الجمل',e:'🐪',g:700,og:150},{k:'t',n:'السلحفاة',e:'🐢',g:1200,og:300},{k:'m',n:'محاد',e:'👳🏼',g:2500}];
 let prof={tg:0,ch:'f'},chT=0;const chOf=k=>CHARS.find(q=>q.k===k)||CHARS[0],hasC=q=>prof.tg>=q.g||(prof.un||[]).includes(q.k);
 // متجر ثعلوب: كل غرض له حرف؛ الرصيد = اللبان المجموع - ثمن المملوك
 const ITEMS=[
