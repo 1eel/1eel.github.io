@@ -487,7 +487,7 @@ function showTitle(){st='title';show('ثعلوب ظفار','اكتب اسمك و
   prow.hidden=false;pname.value=player;ppin.value=pins()[player]||'';const a=players();pchips.textContent='';pchips.hidden=!a.length;
   for(const n of a){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{initAudio();pname.value=n;ppin.value=pins()[n]||'';if(ppin.value.length===4)startWithName();else{ovP.textContent='اكتب رمزك السري ثم اضغط ابدأ.';ppin.focus()}});pchips.appendChild(b)}renderTop();loadNetTop()}
 let checking=false;
-const BADS=['شرموط','شرمط','قحب','منيوك','منيك','متناك','نياك','عاهر','ديوث','دياث','قواد','لوطي','خنزير','زباله','مخنث','منايك','كسمك','كسختك','كسامك','كسخت','طيزك','يلعن','fuck','fuk','shit','bitch','pussy','dick','cunt','whore','slut','nigg','porn','sex'],
+const BADS=['فقحه','فقحت','شرموط','شرمط','قحب','منيوك','منيك','متناك','نياك','عاهر','ديوث','دياث','قواد','لوطي','خنزير','زباله','مخنث','منايك','كسمك','كسختك','كسامك','كسخت','طيزك','يلعن','fuck','fuk','shit','bitch','pussy','dick','cunt','whore','slut','nigg','porn','sex'],
  BADW=['كلب','كلبه','كلاب','حمار','حماره','حمير','كس','زب','طيز','خرا','خره','زق','نيك','غبي','غبيه','تافه','حقير','حقيره','حيوان','وسخ','سافل','عرص','خول','زامل','بقره','جحش','قذر','gay','dumb','stupid','idiot','kys'];
 function bad(n){let t=String(n||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
   .replace(/0/g,'o').replace(/1|!|\|/g,'i').replace(/3/g,'e').replace(/4|@/g,'a').replace(/5|\$/g,'s').replace(/7/g,'t').replace(/(.)\1+/g,'$1');
