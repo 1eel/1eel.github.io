@@ -415,7 +415,7 @@ function enterName(n,pp,r,cs){
   try{const lv=JSON.parse(localStorage.getItem(sk()));if(cs&&rank(cs)>rank(lv))localStorage.setItem(sk(),JSON.stringify(cs));else if(lv&&r!=='offline'&&rank(lv)>rank(cs)){sdirty=true;setTimeout(pushSave,700)}}catch(e){}
   {const v=loadSave();if(v){if(v.lvl>=10)prof.ow=owOk(prof.ow+'g');if(v.lvl>=12)prof.ow=owOk(prof.ow+'e');saveProf();if((v.ow||'')!==prof.ow||(v.rw|0)!==prof.rw)patchSave()}}
   // هدية من صاحب اللعبة: تخطي المنطقة المغناطيسية مرة واحدة
-  try{if(['بوالعز','🎀'].includes(n.replace(/[ \uFE0F]/g,''))&&r!=='offline'&&!localStorage.getItem('luban-skip9:'+n)){const g=loadSave();if(g&&g.lvl===8){g.lvl=9;g.cp=false;localStorage.setItem(sk(),JSON.stringify(g));localStorage.setItem('luban-skip9:'+n,'1');sdirty=true;setTimeout(pushSave,700)}}}catch(e){}
+  try{if(['بوالعز','🎀','عوشه'].includes(n.replace(/[ \uFE0F]/g,''))&&r!=='offline'&&!localStorage.getItem('luban-skip9:'+n)){const g=loadSave();if(g&&g.lvl===8){g.lvl=9;g.cp=false;localStorage.setItem(sk(),JSON.stringify(g));localStorage.setItem('luban-skip9:'+n,'1');sdirty=true;setTimeout(pushSave,700)}}}catch(e){}
   home(n)}
 function home(n,stay){hc='';const v=loadSave();
   if(v&&v.lvl>=LV.length){st='finished';show('أهلًا '+n,'أنهيت كل المراحل بمجموع '+num(v.score|0)+' نقطة! تقدّمك محفوظ، وأول ما تنضاف مرحلة جديدة بتكمل منها مباشرة.','العب من البداية للمتعة');ovB3.hidden=ovB4.hidden=ovB5.hidden=false;backB('رجوع')}
