@@ -265,7 +265,7 @@ function secRoom(n,first){const w=44,g=new Uint8Array(w*H),R=rng(n*613+29),S=(x,
   for(let k=0;k<4;k++){const x=8+k*7,y=k%2?7+Math.floor(R()*2):9+Math.floor(R()*2);for(let i=0;i<4;i++){S(x+i,y,7);if(first||i===1)S(x+i,y-1,8);if(first&&k%2===0)S(x+i,y-2,8)}}
   if(first)for(let k=0;k<3;k++)for(let i=0;i<2;i++)S(13+k*7+i,11,8);
   return{w,g,en:[],sr:null,sec:1,first,pay:0,ch:{x:36*T,y:12*T,o:0},ex:0,gx:1e6,cp:1e6,boss:null,wall:-1,fp:[],wf:[],ic:[],mk:[],wv:[],trees:[],plats:[],mags:[],rk:[],gk:[],cm:[],cr:[],bl:[],zl:[],shots:[]}}
-function secIn(){const p=P,q=L.sr;q.s=3;const back={L,x:p.x,time,items,drops},R=secRoom(lvl,!((prof.sr|0)>>lvl&1));R.back=back;L=R;items=[];drops=[];parts=[];bumps.clear();p.x=2.5*T;p.y=12*T-p.h;p.vx=p.vy=0;p.onp=null;p.dir=1;p.tl=[];cam=0;time=25;secF=26;txt(p.x+20,p.y-40,'غرفة سرية! بسرعة للصندوق');sfx.pow();buzz(40)}
+function secIn(){const p=P,q=L.sr;q.s=3;const back={L,x:p.x,time,items,drops},R=secRoom(lvl,!((prof.sr|0)>>lvl&1));R.back=back;L=R;items=[];drops=[];parts=[];bumps.clear();p.x=2.5*T;p.y=12*T-p.h;p.vx=p.vy=0;p.onp=null;p.dir=1;p.tl=[];cam=0;time=25;secF=26;txt(p.x+20,p.y-40,'غرفة سرية!');sfx.pow();buzz(40)}
 function secOut(m){const p=P,b=L.back;L=b.L;items=b.items;drops=b.drops;parts=[];bumps.clear();time=b.time;p.x=b.x;p.y=12*T-p.h;p.vx=p.vy=0;p.onp=null;p.tl=[];p.inv=Math.max(p.inv,100);cam=Math.max(0,Math.min(L.w*T-VW,p.x-VW*0.38));secF=26;if(m)txt(p.x-10,p.y-34,m);sfx.jump2()}
 function secStep(p){const mid=p.x+p.w/2,q=L.sr;
   if(q&&q.s===0&&p.vy<0&&p.x+p.w>q.x*T+4&&p.x<q.x*T+T-4&&p.y<(q.y+1)*T&&p.y>(q.y+1)*T-15){q.s=1;q.t=0;p.y=(q.y+1)*T;p.vy=1;setT(q.x,q.y,5);bumps.set(q.y*L.w+q.x,8);score+=200;txt(q.x*T-20,q.y*T-16,'لقيت باب سري!');sfx.appear();buzz(35)}
@@ -273,7 +273,7 @@ function secStep(p){const mid=p.x+p.w/2,q=L.sr;
   if(!L.sec)return;const c1=L.ch;
   if(!c1.o&&p.x+p.w>c1.x-20&&p.x<c1.x+20&&p.y+p.h>c1.y-36){c1.o=1;L.pay=L.first?50:5;sfx.up();buzz(60);
     if(L.first){prof.sr=(prof.sr|0)|1<<lvl;score+=1000;txt(c1.x-30,c1.y-86,'غرفة سرية '+num(secC())+'/'+num(SECN)+'!');if(player){saveProf();patchSave()}if(secC()>=SECN)earn('x')}else txt(c1.x-30,c1.y-86,'أخذت كنزها من قبل')}
-  if(L.pay>0&&fr%3===0){L.pay--;addGem(c1.x,c1.y-60);parts.push({k:'g',x:c1.x+(Math.random()-0.5)*26,y:c1.y-30,vy:-7-Math.random()*3,t:34});if(!L.pay){L.ex=1;time=Math.max(time,8);txt(40.5*T-20,12*T-90,'الباب هنا!')}}
+  if(L.pay>0&&fr%3===0){L.pay--;addGem(c1.x,c1.y-60);parts.push({k:'g',x:c1.x+(Math.random()-0.5)*26,y:c1.y-30,vy:-7-Math.random()*3,t:34});if(!L.pay){L.ex=1;time=Math.max(time,8);0}}
   if(L.ex&&p.on&&Math.abs(mid-40.5*T)<16)secOut('رجعنا!')}
 function startLevel(n){lvl=n;if(n==='x'){L=buildMap(cust.d);cust.f=0}else L=gen(n);P={x:cpOn?L.cp*T+40:3*T,y:12*T-28,w:22,h:28,vx:0,vy:0,on:false,dir:1,pow:P&&!P.dead?P.pow:0,inv:0,dead:0,coy:0,buf:0,jmp:0};if(LV[n].car){P.w=66;P.h=30;P.y=12*T-30;P.wr=0}items=[];parts=[];drops=[];bag=0;delivered=false;bumps.clear();cam=Math.max(0,P.x-VW*0.38);time=300;combo=0}
 
@@ -766,10 +766,14 @@ function chestD(x,y,o){c.save();c.translate(x,y);if(!o||L.pay){c.fillStyle='rgba
   if(o){c.fillStyle='#2a1409';c.fillRect(-22,-30,44,8);c.fillStyle='#ecc86a';for(let i=0;i<5;i++){c.beginPath();c.arc(-16+i*8,-25,5,0,7);c.fill()}c.fillStyle='#a3622f';c.beginPath();c.moveTo(-24,-30);c.lineTo(-28,-48);c.quadraticCurveTo(0,-58,28,-48);c.lineTo(24,-30);c.fill();c.stroke()}
   else{c.fillStyle='#a3622f';c.beginPath();c.moveTo(-24,-24);c.quadraticCurveTo(-24,-42,0,-42);c.quadraticCurveTo(24,-42,24,-24);c.fill();c.stroke()}
   c.fillStyle='#e8b23c';for(const a of[-19,14])c.fillRect(a,-24,5,24);if(!o){c.fillRect(-6,-29,12,12);c.fillStyle='#3b1f12';c.beginPath();c.arc(0,-23,2.4,0,7);c.fill()}c.restore()}
+// لافتة بسهم ينط فوق الشي المهم، ولوحة شرح في الغرفة السرية
+function tagD(x,y,s){y+=Math.sin(fr*0.13)*4;c.save();c.font='700 17px Cairo,sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(s).width+24;c.fillStyle='#ffd77a';c.strokeStyle='#3b1f12';c.lineWidth=3;c.lineJoin='round';c.beginPath();c.moveTo(-9+x,y-13);c.lineTo(x,y);c.lineTo(9+x,y-13);c.closePath();c.stroke();c.fill();c.beginPath();c.roundRect(x-w/2,y-43,w,31,12);c.stroke();c.fill();c.fillRect(x-7,y-16,14,6);c.fillStyle='#3b1f12';c.fillText(s,x,y-27);c.restore()}
+function secBar(){const o=L.ch.o,s=!o?'افتح صندوق الكنز قبل ما يخلص الوقت: '+num(Math.ceil(time)):L.ex?'اطلع من الباب ▶\uFE0E':'اللبان لك!';c.save();c.direction='rtl';c.font='700 19px Cairo,sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(s).width+36,x=cam+VW/2,y=126;c.fillStyle=!o&&time<7?'#a32a1c':'rgba(40,14,4,.85)';c.strokeStyle='#ffd77a';c.lineWidth=2;c.beginPath();c.roundRect(x-w/2,y-18,w,36,18);c.fill();c.stroke();c.fillStyle='#fff6e6';c.fillText(s,x,y+1);c.restore()}
 function secD(){const q=L.sr;if(st!=='edit'&&!race&&!cust&&q){const x=q.x*T+16,y=q.y*T+16,p1=lvl?170:100,t=(fr+q.x*7)%p1;
     if(q.s===0&&t<36){const k=Math.sin(t/36*Math.PI);c.save();c.translate(x,y);c.rotate(t*0.03);c.globalAlpha=k;c.fillStyle='#fff6c0';c.beginPath();for(let i=0;i<8;i++){const r=i%2?2.4:11*k,a=i*Math.PI/4;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.restore()}
-    else if(q.s===1)caveDoor((q.x+3.5)*T,12*T,Math.min(1,q.t/34))}
-  if(L.sec){chestD(L.ch.x,L.ch.y,L.ch.o);if(L.ex)caveDoor(40.5*T,12*T,1)}}
+    else if(q.s===1){caveDoor((q.x+3.5)*T,12*T,Math.min(1,q.t/34));if(q.t>34)tagD((q.x+3.5)*T,12*T-74,'غرفة سرية! ادخل')}
+    if(q.s===0&&st==='play'&&P&&!P.dead){const d=Math.abs(P.x+P.w/2-x);if(!(prof.sr|0)){if(d<6*T)tagD(x,y-14,'اقفز من تحت هنا!')}else if(d<4*T){c.save();c.globalAlpha=0.55+0.25*Math.sin(fr*0.1);c.fillStyle='#fff6c0';c.strokeStyle='#3b1f12';c.lineWidth=4;c.lineJoin='round';c.font='700 24px Cairo,sans-serif';c.textAlign='center';c.textBaseline='middle';c.strokeText('؟',x,y);c.fillText('؟',x,y);c.restore()}}}
+  if(L.sec){chestD(L.ch.x,L.ch.y,L.ch.o);if(L.ex){caveDoor(40.5*T,12*T,1);tagD(40.5*T,12*T-74,'اخرج من هنا')}else if(!L.ch.o)tagD(L.ch.x,L.ch.y-56,'افتح الصندوق');if(st==='play')secBar()}}
 function drawTile(v,x,y,tx,ty){
   if(v===1){const lv=LV[lvl];c.fillStyle=lv.soil;c.fillRect(x,y,T+1,T+1);c.fillStyle=lv.dot;if((tx*7+ty*3)%5===0)c.fillRect(x+8,y+18,5,4);if((tx*3+ty*5)%4===0)c.fillRect(x+20,y+24,4,3);
     if(!solid(tile(tx,ty-1))){c.fillStyle=lv.top;c.fillRect(x,y,T+1,10);c.fillStyle=lv.dot;c.fillRect(x,y+10,T+1,3)}}
