@@ -56,7 +56,7 @@ canvas{display:block;width:100%;height:100%}
 #gvd .ok{background:rgba(63,191,107,.4)}#gvd .now{background:#fffaf0;color:#3b1f12;border-color:#ffb52e;box-shadow:0 0 16px rgba(255,190,60,.7)}#gvd .big i{width:26px;height:26px;margin:0 auto -1px}
 #sv{background:rgba(40,14,4,.82);padding:8px}#sv>div{max-width:600px}#sv h2{font-size:30px;margin:0}#sv p{margin:0 0 6px;font-size:15px;min-height:24px}#svg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 8px}#svg button{width:128px;min-height:0;padding:4px 4px 6px;border-radius:14px;background:#fffaf0;color:#3b1f12;font-size:13px;line-height:1.35;border:3px solid transparent}#svg button.on{border-color:#17b8b8}#svg button.ask{border-color:#e8783c}#svg canvas{display:block;width:114px;height:70px;border-radius:9px;margin:0 auto 2px}#svg small{display:block;color:#8a6420;font-size:12px}#svx,#svs{min-height:40px;padding:4px 26px}#svs{background:#d6296f;color:#fff}#svt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 4px}#svt button{min-height:34px;padding:2px 14px;font-size:15px;background:rgba(255,246,230,.16);color:#fff6e6}#svt button.on{background:#ffd27a;color:#3b1f12}
 #svg .sw{width:100%;color:#fff6e6;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}#svg .sw button{width:52px;height:44px;font-size:11px;padding:0}#pv{background:rgba(20,8,2,.92);z-index:4}#pvi{display:block;margin:0 auto 10px;height:min(66vh,640px);border-radius:12px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-#mic{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 88px);left:calc(env(safe-area-inset-left) + 14px);min-height:38px;padding:2px 14px;font-size:14px;background:rgba(40,25,15,.8);color:#fff;border:1px solid rgba(255,255,255,.55)}#mic.on{background:#1f8f4e}#mic.ask{background:#e8783c;animation:mk 1s infinite}@keyframes mk{50%{background:#ffb14a}}
+#mic{max-width:min(330px,46vw);line-height:1.4;position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 88px);left:calc(env(safe-area-inset-left) + 14px);min-height:38px;padding:2px 14px;font-size:14px;background:rgba(40,25,15,.8);color:#fff;border:1px solid rgba(255,255,255,.55)}#mic.on{background:#1f8f4e}#mic.ask{background:#e8783c;animation:mk 1s infinite}@keyframes mk{50%{background:#ffb14a}}
 .rin{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.rin input{font:700 18px Cairo,sans-serif;width:150px;min-height:44px;border-radius:12px;border:2px solid #f6d8a8;padding:6px 10px;text-align:center;background:#fff6e6;color:#3b1f12}.rin input[hidden],#rvc[hidden]{display:none}
 #rvc{font:700 52px/1.1 Cairo,sans-serif;letter-spacing:14px;padding-left:14px;color:#fff;margin:0 0 12px}#rlv button{font-size:13px;padding:3px 11px;min-height:34px}#rlv button.on{background:#ffd27a;color:#3b1f12}#rv>div{max-width:620px}#rv p{white-space:pre-line}
 .ovbs .alt{background:transparent;color:#fff6e6;border:2px solid rgba(255,246,230,.7)}
@@ -1617,7 +1617,7 @@ const rNew=()=>String(1000+Math.floor(Math.random()*9000));
 function raceJoin(code){st='race';rcode.value=code;rname.value=rNm;rshow('ادخل السباق','اكتب الرمز اللي أرسله لك صديقك.',{join:1,name:!player,b:[['ادخل',()=>{if(!rName())return;const k=toEn(rcode.value||'');if(!/^\d{4}$/.test(k)){$('rvp').textContent='الرمز ٤ أرقام.';rcode.focus();return}rcode.blur();raceOpen(false,k)}],['رجوع',raceMenu,1]]})}
 function raceOpen(host,code,rnd){raceClose();race={host,code,rnd:rnd?1:0,id:Math.random().toString(36).slice(2,10),n:cleanN(player||rNm),ch:player?prof.ch:'f',lk:myLook(),ph:host?'claim':'join',rd:0,op:null,g:null,res:{},ft:null,pft:null,at:0,since:Date.now(),seen:0};
   rConn();rshow('سباق مع صديق',rnd?'لقينا لك خصم! نجهز السباق…':'جارٍ الاتصال…',{b:[['إلغاء',raceExit,1]]});}
-// خصم عشوائي: غرفة انتظار، وأول اثنين يدورون يتقابلون في سباق خاص (بدون مايك)
+// خصم عشوائي: غرفة انتظار، وأول اثنين يدورون يتقابلون في سباق خاص (المايك مقفول، ويشتغل بس إذا ضغط الاثنين)
 let mm=null,mmW=0,mmV=0,mmPk=0;const RLVS=[0,1,2,4,5,7],mmH=()=>mmV||(mmV=RLVS.reduce((a,n)=>(a*31+lvH(n))|0,LV.length)||1),mmId=()=>Math.random().toString(36).slice(2,12);
 function lobW(on,got){const tp='realtime:race-lobby',q={ok:false,rx:Date.now()};let w;try{w=q.w=new WebSocket(SB.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+SBK+'&vsn=1.0.0')}catch(e){return q}
   q.send=o=>{if(q.ok&&w.readyState===1)try{w.send(JSON.stringify({topic:tp,event:'broadcast',payload:{type:'broadcast',event:'m',payload:o},ref:'m',join_ref:'j'}))}catch(e){}};q.beat=()=>{if(w.readyState===1)try{w.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:'h'}))}catch(e){}};q.end=()=>{q.ok=false;w.onopen=w.onmessage=null;try{w.close()}catch(e){}};
@@ -1695,7 +1695,7 @@ function rGot(m){const r=race,n=Date.now();if(!m||typeof m.i!=='string'||m.i===r
     r.op={id:m.i,n:cleanN(m.n),ch:chOf(m.ch).k,lk:lookOk(m.lk)};r.rd=m.rd;rLv=m.lv;rSend({k:'ok',rd:m.rd});rStart();return}
   if(!r.op||r.op.id!==m.i)return;r.seen=n;
   if(m.k==='ver'){rVer();return}
-  if(r.rnd&&(m.k==='mic'||m.k==='a'||m.k==='sdp'))return;
+  if(r.rnd&&m.k==='sdp')return;
   if(m.k==='mic'){vPeer(m);return}
   if(m.k==='a'){rlGot(m);return}
   if(m.k==='sdp'){vSdp(m);return}
@@ -1706,8 +1706,8 @@ function rGot(m){const r=race,n=Date.now();if(!m||typeof m.i!=='string'||m.i===r
   if(m.k==='p'&&Array.isArray(m.s)&&m.s.length===8&&m.s.every(Number.isFinite)){const s=m.s;if(!r.g)r.g={x:s[0],y:s[1]};Object.assign(r.g,{tx:s[0],ty:s[1],vx:Math.max(-8,Math.min(8,s[2])),dir:s[3]<0?-1:1,gr:s[4]<0?-1:1,on:!!s[5],dead:s[6]?1:0,rd:s[7]?1:0,pt:0})}
   else if(m.k==='fin'&&Number.isFinite(m.t)&&m.t>0){const f=r.pft===null;r.pft=m.t;if(f&&(r.ph==='run'||r.ph==='end'))rEnd()}}
 function rVer(){raceClose();rshow('نسختين مختلفتين','واحد منكم عنده نسخة قديمة من اللعبة. حدّثوا الصفحة عند الاثنين وجربوا مرة ثانية.',{b:[['حدّث الصفحة',()=>location.reload()],['رجوع',raceMenu,1]]})}
-// عدّاد السباقات: رقم المرحلة فقط، مرة واحدة لكل سباق، ومن جهاز صاحب الرمز
-function rLog(r){if(!r.host||r.lg)return;r.lg=1;try{fetch(SB+'/rest/v1/rpc/log_race',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_lvl:rLv+1})}).catch(()=>{})}catch(e){}}
+// سجل السباقات: المرحلة واسم اللاعبين فقط، مرة واحدة لكل سباق، ومن جهاز صاحب الرمز
+function rLog(r){if(!r.host||r.lg)return;r.lg=1;try{fetch(SB+'/rest/v1/rpc/log_race',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_lvl:rLv+1,p_a:r.n,p_b:r.op?r.op.n:null,p_rnd:!!r.rnd})}).catch(()=>{})}catch(e){}}
 function rStart(){const r=race;rLog(r);rv.hidden=true;ov.hidden=true;Object.assign(r,{ph:'run',ft:null,pft:null,g:null,pre:0,ls:'',at:0,t0:Date.now()+3300,cn:0});cpOn=false;P=null;score=0;gems=0;lives=3;startLevel(rLv);st='count'}
 function raceStep(){const r=race;if(st==='count'){const k=Math.ceil((r.t0-Date.now())/1000);if(k!==r.cn){r.cn=k;if(k>0)sfx.bump();else sfx.up()}if(k<=0){st='play';txt(P.x,P.y-40,'انطلق!')}}
   const g=r.g;if(g&&g.tx!==undefined){if(!g.dead&&g.pt++<30)g.tx+=g.vx;if(Math.abs(g.tx-g.x)>300){g.x=g.tx;g.y=g.ty}g.x+=(g.tx-g.x)*0.25;g.y+=(g.ty-g.y)*0.25}}
@@ -1733,7 +1733,7 @@ function raceUI(){const r=race;if(r.ph!=='run'||!P)return;const w=Math.min(250,V
   c.restore()}
 // صوت بين المتسابقين (WebRTC مباشر بين الجهازين، يبدأ فقط إذا وافق الاثنين)
 const micB=$('mic'),vid=()=>Math.random().toString(36).slice(2,9);
-function vUI(){const r=race;if(!r||!r.op||r.gone||r.rnd){micB.hidden=true;return}const on=r.v1,o=r.v2,t=r.vm&&Date.now()<r.vmT?r.vm:r.vc||(r.rl&&r.ky&&on&&o)?'🎤 متصل · اضغط للإيقاف':on&&o?'🎤 جارٍ الاتصال…':on?'🎤 ننتظر '+r.op.n+' يضغط المايك':o?'🎤 '+r.op.n+' يبي يكلمك، اضغط':'🎤 كلّم '+r.op.n;
+function vUI(){const r=race;if(!r||!r.op||r.gone){micB.hidden=true;return}const on=r.v1,o=r.vx&&!r.v1?'':r.v2,t=r.vm&&Date.now()<r.vmT?r.vm:r.vc||(r.rl&&r.ky&&on&&o)?'🎤 متصل · اضغط للإيقاف':on&&o?'🎤 جارٍ الاتصال…':on?'🎤 ننتظر '+r.op.n+' يضغط المايك':o?'🎤 '+r.op.n+' يبي يكلمك، اضغط':'🎤 كلّم '+r.op.n;
   if(micB.textContent!==t)micB.textContent=t;micB.className=r.vc||(r.rl&&r.ky&&on&&o)?'on':o&&!on?'ask':'';micB.hidden=false}
 function vMsg(t){const r=race;if(r){r.vm=t;r.vmT=Date.now()+6000;vUI()}}
 function vPc(){const r=race;if(!r)return;if(r.pc){r.pc.onconnectionstatechange=r.pc.ontrack=null;try{r.pc.close()}catch(e){}}r.pc=null;r.vq='';r.sd=null;r.vc=0;r.vt=0;$('vo').srcObject=null}
@@ -1744,12 +1744,13 @@ async function vOn(){const r=race;if(!r||r.vg)return;if(!navigator.mediaDevices|
   let kp=null,pb='';try{kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);pb=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)))}catch(e){}
   if(race!==r||!r.vg||r.gone){for(const t of ms.getTracks())t.stop();return}
   r.vg=0;r.ms=ms;r.v1=vid();r.kp=kp;r.pb=pb;vKey();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});r.vm='';r.va=0;vUI();vTick(Date.now())}
-micB.addEventListener('click',()=>{initAudio();if(!race||race.rnd)return;if(race.v1)vOff();else vOn()});
-function vPeer(m){const r=race,v=typeof m.v==='string'?m.v.slice(0,12):'';if(v===r.v2)return;const had=r.v2;r.v2=v;r.v2p=typeof m.p==='string'?m.p.slice(0,120):'';if(r.pc)vPc();rlStop();r.ky=null;vKey();if(had&&!v&&r.v1)vMsg('🎤 '+r.op.n+' سكّر المايك');if(!had&&v&&!r.v1)sfx.up();r.va=0;vUI()}
+micB.addEventListener('click',()=>{initAudio();if(!race)return;const r=race;if(r.v1){if(r.rnd)r.vx=1;vOff();return}if(r.rnd&&!vWarn){vWarn=1;r.vm='⚠️ شخص ما تعرفه: لا تقول رقمك ولا مكانك. اضغط مرة ثانية للموافقة';r.vmT=Date.now()+9000;vUI();return}r.vx=0;vOn()});
+let vWarn=0;
+function vPeer(m){const r=race,v=typeof m.v==='string'?m.v.slice(0,12):'';if(v===r.v2)return;const had=r.v2;r.v2=v;r.v2p=typeof m.p==='string'?m.p.slice(0,120):'';if(r.pc)vPc();rlStop();r.ky=null;vKey();if(had&&!v&&r.v1)vMsg('🎤 '+r.op.n+' سكّر المايك');if(!had&&v&&!r.v1&&!r.vx)sfx.up();r.va=0;vUI()}
 function vTick(n){const r=race;vUI();if(!r.v1)return;
   if(!r.vc&&n-(r.va||0)>(r.rl?6000:1800)){r.va=n;rSend({k:'mic',v:r.v1,p:r.pb});if(r.sd&&r.host&&!r.rl)rSend(r.sd)}
-  if(!r.v2||r.vc)return;if(!r.vt)r.vt=n;if(!r.rl&&r.ky&&n-r.vt>5000)rlStart();if(!r.ky&&n-r.vt>20000){vOff('حدّثوا الصفحة عند الاثنين وجربوا المايك');return}
-  if(r.host&&!r.pc&&!r.rl)vMake(r.v1+'|'+r.v2,null)}
+  if(!r.v2||r.vc)return;if(!r.vt)r.vt=n;if(!r.rl&&r.ky&&(r.rnd||n-r.vt>5000))rlStart();if(!r.ky&&n-r.vt>20000){vOff('حدّثوا الصفحة عند الاثنين وجربوا المايك');return}
+  if(r.host&&!r.rnd&&!r.pc&&!r.rl)vMake(r.v1+'|'+r.v2,null)}
 async function vMake(q,offer){const r=race;vPc();r.vq=q;r.vt=Date.now();const pc=r.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}),me=()=>race===r&&r.pc===pc;
   pc.ontrack=e=>{if(!me())return;const a=$('vo');a.srcObject=e.streams[0]||new MediaStream([e.track]);const p=a.play();if(p)p.catch(()=>{})};
   pc.onconnectionstatechange=()=>{if(!me())return;const c=pc.connectionState;if(c==='connected'){r.vc=1;r.vm='';rlStop();r.vt=0;vUI()}else if(c==='failed'){r.vc=0;rlStart()}else if(c==='disconnected'){r.vc=0;r.vt=Date.now();vUI()}};
