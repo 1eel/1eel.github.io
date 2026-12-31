@@ -1425,9 +1425,9 @@ let hc='';
 function hud(){const k=[lives,gems,score,Math.ceil(time),lvl,player,P&&P.am,L&&L.sec].join();if(k===hc)return;hc=k;{const a=P&&P.am||0;$('bf').hidden=!a;if(a)$('bf').textContent='🔫 '+num(a)}record();{const h=$('hp'),n=plv();h.textContent=player?((prof.rw|0)>=10?'👑 ':'')+player+' ⭐'+num(n):'';h.style.setProperty('--x',player?Math.round((prof.tg-lvAt(n))/(lvAt(n+1)-lvAt(n))*100)+'%':'0%');h.className=player?'on':''}$('hl').textContent=num(lives);$('hg').textContent=num(gems);$('hs').textContent=num(score);$('ht').textContent=num(Math.ceil(time));$('hn').textContent=L&&L.sec?'غرفة سرية':LV[lvl].n;$('best').textContent='أفضل نتيجة: '+num(best)}
 
 // احتفال راس السنة: بتوقيت عُمان، عدّ تنازلي من ١١ الليل وألعاب نارية طول يوم ١ يناير (?ny=1 يعرض معاينة)
-const nyOff=/[?&]ny=1/.test(location.search)?Date.UTC(new Date(Date.now()+144e5).getUTCFullYear()+1,0,1)-12e3-Date.now():144e5;
+let nyPv=/[?&]ny=1/.test(location.search),nyOff=144e5;
 let nyT=-1,nyY=0,nyP=0,nyC=0,nyL=0;const NYC=['#ffd23c','#ff5d6c','#4fe0d0','#ff9be0','#8fd0ff','#9ef07a','#ffb14a'];
-function nyTick(){const n=Date.now()+nyOff,d=new Date(n),m=d.getUTCMonth(),k=d.getUTCDate();let t=null;if(m===11&&k===31){nyY=d.getUTCFullYear()+1;t=(n-Date.UTC(nyY,0,1))/1000}else if(m===0&&k===1){nyY=d.getUTCFullYear();t=(n-Date.UTC(nyY,0,1))/1000}
+function nyTick(){if(nyPv&&st==='play'){nyPv=false;nyL=0;nyOff=Date.UTC(new Date(Date.now()+144e5).getUTCFullYear()+1,0,1)-15e3-Date.now()}const n=Date.now()+nyOff,d=new Date(n),m=d.getUTCMonth(),k=d.getUTCDate();let t=null;if(m===11&&k===31){nyY=d.getUTCFullYear()+1;t=(n-Date.UTC(nyY,0,1))/1000}else if(m===0&&k===1){nyY=d.getUTCFullYear();t=(n-Date.UTC(nyY,0,1))/1000}
   if(t===null||t<-3600){nyT=null;return}
   if(t>=0&&nyL!==nyY){nyL=nyY;nyP=1;if(nyT!==null&&nyT<0&&nyT>-5){sfx.clear();buzz(90);nyC=900}}else if(t<0&&t>-10&&nyT!==null&&Math.ceil(-t)!==Math.ceil(-nyT)&&st==='play')sfx.bump();
   nyT=t;if(nyP&&st==='play'&&!ban){nyP=0;nyC=Math.max(nyC,600);banner('🎆 كل عام وأنتم بخير! 🎆','ثعلوب يهنيكم بسنة '+arD(nyY)+' 🦊',330)}}
