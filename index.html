@@ -32,7 +32,7 @@ canvas{display:block;width:100%;height:100%}
 .ov[hidden],button[hidden]{display:none}
 .ov>div{max-width:470px;color:#fff6e6}
 .ov h2{font:400 clamp(30px,6vw,50px)/1.05 Lalezar,Cairo,sans-serif;margin:0 0 10px;color:#ffd27a}
-.ov p{margin:0 0 16px}#ovp{white-space:pre-line}
+.ov p{margin:0 0 16px}.ov.cd{background:rgba(36,12,4,.9)}.ov.cd>div{max-width:600px}.ov.cd p{font-weight:700;margin-bottom:12px}#ovp{white-space:pre-line}
 .ovbs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}.chips[hidden],.ptop[hidden]{display:none}
 .ptop{position:absolute;left:max(10px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:8px 12px;width:min(190px,calc(50vw - 250px));background:rgba(40,25,15,.78);border:1px solid rgba(246,216,168,.6);border-radius:12px;font-size:14px;text-align:right;color:#fff6e6}
@@ -302,7 +302,7 @@ const HW=a=>LV[lvl].car?66:a.rd?34:22,HH=a=>LV[lvl].car?30:a.rd?50:28;
 function mount(q){const p=P;q.got=1;p.rd=1;p.x-=6;p.y-=22;p.w=34;p.h=50;if(p.y<0)p.y=0;for(const y of[0,1])if(solid(tile(Math.floor((p.x+p.w)/T),Math.floor((p.y+y*40)/T))))p.x=Math.floor((p.x+p.w)/T)*T-p.w-0.01;txt(p.x+10,p.y-34,'هيّااا! 🐪');sfx.pow();buzz(30)}
 function dismount(m){const p=P;if(!p.rd)return;p.rd=0;p.x+=6;p.y+=22;p.w=22;p.h=28;L.cr.push({x:p.x+11,y:p.y+28,d:-p.dir,t:80});if(m)txt(p.x,p.y-40,m)}
 function smash(){const p=P;if(!(p.rd&&Math.abs(p.vx)>=2.5||p.mlk>0&&Math.abs(p.vx)>0.3))return;const tx=Math.floor((p.vx>0?p.x+p.w+p.vx:p.x+p.vx)/T);let n=0;if(tx!==L.wall)for(let ty=Math.floor(p.y/T);ty<=Math.floor((p.y+p.h-1)/T);ty++){const v=tile(tx,ty);if(v===2||v===6){setT(tx,ty,0);score+=20;n++;for(let i=0;i<3;i++)parts.push({k:'d',x:tx*T+8+i*8,y:ty*T+14,vx:Math.sign(p.vx)*(1+i),vy:-5-i,t:40})}}if(n){sfx.brk();buzz(15)}}
-let st='title',lvl=0,L,P,items=[],parts=[],bumps=new Map(),cam=0,lives=3,score=0,gems=0,time=300,fr=0,cardT=0,combo=0,best=0,cpOn=false,teaT=0;
+let st='title',lvl=0,L,P,items=[],parts=[],bumps=new Map(),cam=0,lives=3,score=0,gems=0,time=300,fr=0,cardT=0,cardF=0,combo=0,best=0,cpOn=false,teaT=0;
 try{best=+localStorage.getItem('fox-oasis-best')||0}catch(e){}
 const tile=(x,y)=>x<0||x>=L.w?1:y<0||y>=H?0:L.g[y*L.w+x];
 const setT=(x,y,v)=>{L.g[y*L.w+x]=v};
@@ -349,7 +349,7 @@ addEventListener('keydown',e=>{if(padOn){if(e.code==='Escape')padClose();return}
 addEventListener('keyup',e=>{K[e.code]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 for(const[id,k]of[['bl','l'],['br','r'],['bj','j']]){const b=$(id);
-  b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();touch[k]=1;if(k==='j'){if(st==='play')P.buf=8;else if(!ov.hidden&&!ovB.hidden)act()}});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();touch[k]=1;if(k==='j'){if(st==='play')P.buf=8;else if(st!=='card'&&!ov.hidden&&!ovB.hidden)act()}});
   for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{touch[k]=0});
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
@@ -625,12 +625,13 @@ $('snd').addEventListener('click',()=>{initAudio();sfxOff=!sfxOff;saveAudio();au
 $('pz').addEventListener('click',()=>{if(st==='play')pause();else if(st==='pause')act()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')pause()});
 
-function show(t,p,b,b2){prow.hidden=true;pchips.hidden=true;ptop.hidden=true;ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ovB3.hidden=true;ovB4.hidden=true;ovB5.hidden=true;ovB6.hidden=true;$('ovb7').hidden=$('ovb8').hidden=true;ov.hidden=false;onM=0;onGet();mmPeek()}
+function show(t,p,b,b2){prow.hidden=true;pchips.hidden=true;ptop.hidden=true;ov.classList.toggle('cd',st==='card');ovT.textContent=t;ovP.textContent=p;ovB.hidden=!b;if(b)ovB.textContent=b;ovB2.hidden=!b2;if(b2)ovB2.textContent=b2;ovB3.hidden=true;ovB4.hidden=true;ovB5.hidden=true;ovB6.hidden=true;$('ovb7').hidden=$('ovb8').hidden=true;ov.hidden=false;onM=0;onGet();mmPeek()}
 function hide(){ov.hidden=true}
 function pause(){if(race)return rPause();if(cust)return cPause();st='pause';show('استراحة','خذ نفسًا، الواحة بانتظارك.','متابعة');ovB4.hidden=!player;$('ovb7').hidden=false;backB('🏠 الرئيسية')}
 let lastAct=-1e4;
 function act(){const n=performance.now();if(n-lastAct<300)return;lastAct=n;
-  if(st==='title')startWithName();
+  if(st==='card'){if(fr-cardF>15){hide();st='play'}}
+  else if(st==='title')startWithName();
   else if(st==='choose')cont();
   else if(st==='finished'){keepFin=true;newGame()}
   else if(rep&&(st==='over'||st==='clear'))mapHome();
@@ -640,7 +641,7 @@ function act(){const n=performance.now();if(n-lastAct<300)return;lastAct=n;
   else if(st==='pause'){st='play';hide()}
 }
 function newGame(){lives=3;score=0;gems=0;P=null;card(0)}
-function card(n,keep){if(!keep)cpOn=false;startLevel(n);writeSave();st='card';cardT=keep||LV[n].car||(prof.sr|0)>>n&1?110:190;show('المرحلة '+num(n+1),LV[n].n+(LV[n].wk?' · نط على كفرات السيارات المقلوبة، وانتبه من الكفرات المتدحرجة والزيت والمكائن المعلقة. اجمع '+num(5)+' قطع غيار تصلّح السيارة وتاخذ روح إضافية… وفي الآخر الشيول الغاضب!':LV[n].crow?' · إذا اهتزت النخلة انتبه من النارجيل الطايح، واجمع '+num(5)+' حبات مشلي عشان روح إضافية… وفي الآخر الغراب العملاق!':LV[n].frogk?' · الشلال يدفعك تحت فانتظر لين يخف، والصخر المبلول يزلق… وفي الآخر ملك الضفادع! اقفز فوق الموج واضربه ٣ مرات.':LV[n].mboss?' · بين المغناطيسين الحمر تنقلب الجاذبية… وفي الآخر المغناطيس العملاق يقلبها عليك! اضربه ٣ مرات.':LV[n].smh?' · فوق السحاب! نط على ظهر الوعل يطيّرك فوق الصخور، ولا توقف على الصخر المتشقق لأنه ينهار! اجمع '+num(5)+' آثار للنمر وتاخذ روح إضافية… وفي الآخر النمر العربي! نط فوقه ٣ مرات، وانتبه: كل ضربة يصير أسرع!':LV[n].cboss?' · نط على المظلات وانتبه من السحالي… وفي الآخر السحلية العملاقة! نط فوقها ٣ مرات وتهرب.':LV[n].car?' · سوق السيارة وانتبه للجمال والصخور الطايحة… وفي الأخير السيل بيلحقك، اسرع للمقهى!':LV[n].forest?' · اطلع على الأغصان وانتبه من قرود البابون… وفي آخرها ملك البابون! اقفز على رأسه ٣ مرات.':LV[n].souq?' · نط على مظلات البسطات عشان تطير فوق الجدران، وانتبه من السحالي، وبعضها يتسلق الجدران! نط فوقها وتترك ذيلها وتهرب.':LV[n].pool?' · نط على الصخور العائمة فوق برك العين، وانتبه للضفادع النطّاطة!':LV[n].mag?' · بين المغناطيسين الحمر تنقلب الجاذبية وتمشي على السقف! انتبه لفتحات السقف.':LV[n].boss?' · في آخرها السرطان العملاق! اقفز على رأسه ٣ مرات.':LV[n].bag?' · اضرب أشجار اللبان من تحت واجمع '+num(LV[n].req)+' لبانة في سلتك، واحمها من العقاب قبل المبخرة!':'')+(LV[n].car?'':'\nالكعك الظفاري المخفي: '+num(kkN(n))+'/'+num(3)+(L.ml?' · وحليب المعذبش يعطيك قوة الإبل!':''))+(LV[n].car?'':(prof.sr|0)>>n&1?'\n🚪 لقيت غرفتها السرية ✓ '+num(secC())+'/'+num(SECN):'\n🚪 في مكان مخفي هنا غرفة سرية فيها كنز… دوّر عليها! '+num(secC())+'/'+num(SECN)),null)}
+function card(n,keep){if(!keep)cpOn=false;startLevel(n);writeSave();st='card';cardF=fr;cardT=keep===2?110:0;show('المرحلة '+num(n+1),(LV[n].n+(LV[n].wk?' · نط على كفرات السيارات المقلوبة، وانتبه من الكفرات المتدحرجة والزيت والمكائن المعلقة. اجمع '+num(5)+' قطع غيار تصلّح السيارة وتاخذ روح إضافية… وفي الآخر الشيول الغاضب!':LV[n].crow?' · إذا اهتزت النخلة انتبه من النارجيل الطايح، واجمع '+num(5)+' حبات مشلي عشان روح إضافية… وفي الآخر الغراب العملاق!':LV[n].frogk?' · الشلال يدفعك تحت فانتظر لين يخف، والصخر المبلول يزلق… وفي الآخر ملك الضفادع! اقفز فوق الموج واضربه ٣ مرات.':LV[n].mboss?' · بين المغناطيسين الحمر تنقلب الجاذبية… وفي الآخر المغناطيس العملاق يقلبها عليك! اضربه ٣ مرات.':LV[n].smh?' · فوق السحاب! نط على ظهر الوعل يطيّرك فوق الصخور، ولا توقف على الصخر المتشقق لأنه ينهار! اجمع '+num(5)+' آثار للنمر وتاخذ روح إضافية… وفي الآخر النمر العربي! نط فوقه ٣ مرات، وانتبه: كل ضربة يصير أسرع!':LV[n].cboss?' · نط على المظلات وانتبه من السحالي… وفي الآخر السحلية العملاقة! نط فوقها ٣ مرات وتهرب.':LV[n].car?' · سوق السيارة وانتبه للجمال والصخور الطايحة… وفي الأخير السيل بيلحقك، اسرع للمقهى!':LV[n].forest?' · اطلع على الأغصان وانتبه من قرود البابون… وفي آخرها ملك البابون! اقفز على رأسه ٣ مرات.':LV[n].souq?' · نط على مظلات البسطات عشان تطير فوق الجدران، وانتبه من السحالي، وبعضها يتسلق الجدران! نط فوقها وتترك ذيلها وتهرب.':LV[n].pool?' · نط على الصخور العائمة فوق برك العين، وانتبه للضفادع النطّاطة!':LV[n].mag?' · بين المغناطيسين الحمر تنقلب الجاذبية وتمشي على السقف! انتبه لفتحات السقف.':LV[n].boss?' · في آخرها السرطان العملاق! اقفز على رأسه ٣ مرات.':LV[n].bag?' · اضرب أشجار اللبان من تحت واجمع '+num(LV[n].req)+' لبانة في سلتك، واحمها من العقاب قبل المبخرة!':'')+(LV[n].car?'':'\nالكعك الظفاري المخفي: '+num(kkN(n))+'/'+num(3)+(L.ml?' · وحليب المعذبش يعطيك قوة الإبل!':''))+(LV[n].car?'':(prof.sr|0)>>n&1?'\n🚪 لقيت غرفتها السرية ✓ '+num(secC())+'/'+num(SECN):'\n🚪 في مكان مخفي هنا غرفة سرية فيها كنز… دوّر عليها! '+num(secC())+'/'+num(SECN))).replace(/ · /g,'\n• ').replace(/… (?=وفي ال)/g,'\n• ').replace('\nالكعك','\n🍪 الكعك'),'ابدأ ▶️')}
 function saveBest(){if(score>best&&!race&&!cust){best=score;try{localStorage.setItem('fox-oasis-best',best)}catch(e){}}}
 function win(){st='win';earn('e');saveBest();keepFin=false;if(player){try{localStorage.setItem(sk(),JSON.stringify({lvl:LV.length,score,gems,lives:Math.max(lives,1),cp:false,tg:prof.tg,ch:prof.ch,...lkSave()}))}catch(e){}sdirty=true}show('جبت صلالة كلها!','مجموع نقاطك '+num(score)+' وجمعت '+num(gems)+' حبة لبان. أفضل نتيجة: '+num(best)+'.','العب من جديد');backB('🏠 الرئيسية')}
 
@@ -649,7 +650,7 @@ let bag=0,drops=[],delivered=false,needT=0;
 function addGem(x,y){if(LV[lvl].bag)bag++;gems++;score+=10;sfx.gem();if(player&&!race&&!cust){prof.tg++;saveProf();const pl=plOf(prof.tg);if(prof.tg===lvAt(pl)){banner('⭐ مبروك! وصلت لفل '+num(pl),LVP[pl]||'لقبك الحين: '+lvT(pl),210);sfx.clear();buzz(60)}const nu=CHARS.find(q=>q.g===prof.tg);if(nu&&!(prof.un||[]).includes(nu.k)){txt(x,y-44,'فتحت شخصية: '+nu.n+' '+nu.e);sfx.up()}}if(gems%50===0){lives++;sfx.up();txt(x,y-20,'روح إضافية')}}
 function kill(fall){const p=P;if(p.dead)return;p.dead=1;p.vy=fall?1:-10;p.pow=0;sfx.die();if(fall){p.say='وابووييه انقرعت!'}}
 function hurt(){const p=P;if(p.inv>0||p.dead)return;if(p.rd){dismount('شرد الجمل!');p.inv=110;sfx.hurt();buzz(40)}else if(p.pow){p.pow=0;p.inv=110;sfx.hurt()}else if(LV[lvl].bag&&bag>0){const k=Math.ceil(bag/2);bag-=k;p.inv=110;sfx.hurt();txt(p.x,p.y-30,'طاح '+num(k)+' من السلة!');for(let i=0;i<Math.min(k,16);i++)drops.push({x:p.x+p.w/2-6,y:p.y,w:12,h:12,vx:(Math.random()-0.5)*7,vy:-4-Math.random()*4,t:200,sp:1,v:i<Math.min(k,16)-1?1:k-Math.min(k,16)+1})}else kill()}
-function afterDeath(){if(race||cust){startLevel(lvl);P.inv=90;return}lives--;if(lives<=0){st='over';saveBest();const v=loadSave();show('انتهت المحاولات','جمعت '+num(score)+' نقطة. أفضل نتيجة: '+num(best)+'.',rep?'🗺️ الخريطة':v&&LV[v.lvl]?'أعد '+LV[v.lvl].n:'العب من جديد',!rep&&v&&v.lvl>0&&v.lvl<LV.length?'من البداية':null);backB('🏠 الرئيسية')}else card(lvl,true)}
+function afterDeath(){if(race||cust){startLevel(lvl);P.inv=90;return}lives--;if(lives<=0){st='over';saveBest();const v=loadSave();show('انتهت المحاولات','جمعت '+num(score)+' نقطة. أفضل نتيجة: '+num(best)+'.',rep?'🗺️ الخريطة':v&&LV[v.lvl]?'أعد '+LV[v.lvl].n:'العب من جديد',!rep&&v&&v.lvl>0&&v.lvl<LV.length?'من البداية':null);backB('🏠 الرئيسية')}else card(lvl,2)}
 
 function bump(tx,ty){
   const v=tile(tx,ty),k=ty*L.w+tx;bumps.set(k,8);
@@ -702,7 +703,7 @@ function asoGo(p,e){p.sw=16;if(Math.abs(e.x+e.w/2-p.x-p.w/2)>6)p.dir=e.x+e.w/2<p
 function step(){
   fr++;
   if(st==='edit'){edStep();return}
-  if(st==='card'){if(--cardT<=0){hide();st='play'}return}
+  if(st==='card'){if(cardT>0&&--cardT===0){hide();st='play'}return}
   if(st==='tea'){if(--teaT<=0){hide();st='play'}return}
   if(race)raceStep();
   if(P)extraS(P,look(),P.dir,P.gr||1,st==='play');if(race&&race.g)extraS(race.g,race.op.lk,race.g.dir,race.g.gr,st!=='count');
