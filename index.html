@@ -113,6 +113,7 @@ html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;u
 <div class="ov" id="sv" hidden><div><div id="svt"></div><p id="svp"></p><div id="svg"></div><button id="svx" type="button">رجوع</button> <button id="svs" type="button">📸 صوّر ثعلوبك</button></div></div>
 <div id="nt" role="status" hidden><b id="ntt"></b><span id="ntp"></span></div><div id="inv" role="status" hidden><span id="invt"></span><button id="invy" type="button">العب معه 🏁</button><button id="invn" type="button" class="alt">لا</button></div><div class="ov" id="tp" hidden><div><h2>🏆 أبطال ظفار</h2><div id="tpg"></div><button id="tpx" type="button">رجوع</button></div></div><div class="ov" id="mv" hidden><div><h2>🗺️ خريطة ظفار</h2><p id="mvp"></p><div id="mvg"></div><button id="mvx" type="button">رجوع</button></div></div>
 <div class="ov" id="kv" hidden><div><canvas id="kvc" width="840" height="380"></canvas><h2 id="kvt"></h2><p id="kvp"></p><button id="kvb" type="button">كفو! 👑</button></div></div>
+<div class="ov" id="rsq" style="z-index:8;background:rgba(46,20,12,.97)" hidden><div><h2>متأكد؟ 🤔</h2><p id="rsp"></p><div class="ovbs"><button id="rsn" type="button"></button><button id="rsy" type="button" class="alt" style="background:none;color:#fff6e6;border:2px solid rgba(255,246,230,.6)">نعم، ابدأ من جديد</button></div></div></div>
 <div class="ov" id="gv" hidden><div><h2>🎁 هدية اليوم</h2><p id="gvp"></p><div id="gvd"></div><div class="ovbs"><button id="gvb" type="button"></button></div></div></div>
 <div class="ov" id="pv" hidden><div><img id="pvi" alt="صورة ثعلوبك"><div class="ovbs"><button id="pvs" type="button">شارك الصورة</button><button id="pvx" type="button" class="alt">رجوع</button></div></div></div>
 <div id="ed" dir="rtl" hidden><div id="edt"><button id="edx" type="button">رجوع</button><button id="edu" type="button">↩️ تراجع</button><span id="edm"></span><button id="edg" type="button">▶️ جرّبها</button></div><button id="edl" class="eda" type="button" aria-label="يسار">&#9664;&#xFE0E;</button><button id="edr" class="eda" type="button" aria-label="يمين">&#9654;&#xFE0E;</button><div id="edp"></div></div>
@@ -451,7 +452,10 @@ const byE=$('by'),ovB4=$('ovb4');ovB4.addEventListener('click',()=>{initAudio();
 // الرجوع: من اللعب إلى الصفحة الرئيسية، ومنها إلى صفحة الاسم. التقدم المحفوظ ما يضيع
 const ovB6=$('ovb6'),backB=t=>{ovB6.textContent=t;ovB6.hidden=false};ovB6.addEventListener('click',()=>{initAudio();st==='choose'||st==='finished'?showTitle():goHome()});
 function goHome(){if(st==='clear'&&!rep){if(lvl>=LV.length-1)win();else{cpOn=false;lvl++;writeSave()}}saveBest();keepFin=rep=false;hc='';lives=3;score=0;gems=0;P=null;cpOn=false;startLevel(0);if(player&&loadSave())home(player,1);else showTitle()}
-const ovB2=$('ovb2');ovB2.addEventListener('click',()=>{initAudio();clearSave();newGame()});
+const ovB2=$('ovb2');ovB2.addEventListener('click',()=>{initAudio();const v=loadSave();if(!v||!LV[v.lvl]){clearSave();newGame();return}
+  $('rsp').textContent='بترجع للمرحلة '+num(1)+' ويروح تقدمك في المرحلة '+num(v.lvl+1)+': '+LV[v.lvl].n+' ونقاط هذي الجولة ('+num(v.score|0)+').';$('rsn').textContent='لا، كمّل '+LV[v.lvl].n;rsT=Date.now();$('rsq').hidden=false});
+// تأكيد قبل البداية من جديد، لأن بعض اللاعبين يضغطونه بالغلط
+let rsT=0;$('rsn').addEventListener('click',()=>{if(Date.now()-rsT<450)return;initAudio();$('rsq').hidden=true;cont()});$('rsy').addEventListener('click',()=>{if(Date.now()-rsT<450)return;initAudio();$('rsq').hidden=true;clearSave();newGame()});
 // الآيفون ما يرسل click إذا فيه إصبع ثاني ماسك زر المشي؛ نكمل الضغطة بأنفسنا إذا ما وصلت
 {const D=new Map();let ck=-1e4,syn=-1e4;const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.closest&&t.closest('button')};
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const b=e.target.closest&&e.target.closest('.ov button,.tools button');if(b)D.set(e.pointerId,{b,x:e.clientX,y:e.clientY})},true);
