@@ -1735,6 +1735,18 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(n-ntA>45000){ntA=n;fetch('https://1eel.github.io/notice.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{let o='';try{o=localStorage.getItem('luban-nt')}catch(e){}ntQ=d&&typeof d.id==='string'&&d.id&&d.id!==o&&Date.now()<Date.parse(d.until)?d:null}).catch(()=>{})}
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
+// تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
+const VER=1798835173;
+let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
+function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
+  fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
+function upSafe(){if(race||mm||cust||gst||rep||checking||padOn||window.iabOn||document.hidden||navigator.onLine===false||ov.hidden)return false;for(const e of document.querySelectorAll('.ov'))if(e!==ov&&!e.hidden)return false;
+  if(st==='title')return !/INPUT/.test((document.activeElement||{}).tagName)&&(pname.value||'')===player;return !!player&&pin.length===4&&(st==='card'&&!keepFin&&!!loadSave()||st==='choose'||st==='finished')}
+function upTick(){if(!upV||upG||!upSafe())return;const m=st,t=upTry();try{sessionStorage.setItem('luban-upt',JSON.stringify({v:upV,n:t.v===upV?t.n+1:1}));if(m!=='title')sessionStorage.setItem('luban-up',JSON.stringify({n:player,m}))}catch(e){upV=0;return}
+  upG=true;st='upd';cardT=0;show('لحظة 🔄','نزل تحديث جديد! ثواني وترجع لمكانك…',null);syncAll(true);setTimeout(()=>location.reload(),900)}
+if(upOn){setInterval(upChk,120000);setInterval(upTick,400);setTimeout(upChk,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()})}
+function upBack(){let q=null;try{q=JSON.parse(sessionStorage.getItem('luban-up'));sessionStorage.removeItem('luban-up')}catch(e){}if(!q||typeof q.n!=='string'||q.n!==player||(pins()[q.n]||'').length!==4)return;
+  pname.value=q.n;ppin.value=pins()[q.n];startWithName();if(q.m!=='card')return;const t0=Date.now(),iv=setInterval(()=>{if(checking&&Date.now()-t0<7000)return;clearInterval(iv);if(st==='choose'&&player===q.n)cont()},60)}
 $('invn').addEventListener('click',()=>{ivNo=Date.now()+300000;$('inv').hidden=true});
 $('invy').addEventListener('click',()=>{$('inv').hidden=true;if(st!=='play'||race||cust||!P||P.dead||L.sec)return;initAudio();for(const k in K)K[k]=0;touch.l=touch.r=touch.j=0;writeInv();stashG();lqEnd();raceRand()});
 const writeInv=()=>{if(sdirty)pushSave();if(dirty)pushScore()};
@@ -1958,6 +1970,7 @@ showTitle();
 const linkGo=()=>{const q=/[?&]r=(\d{4})(?!\d)/.exec(location.search);if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}raceJoin(q[1])}
  else{const h=/^#m=([\w.-]+)/.exec(location.hash);if(h){try{history.replaceState(null,'',location.pathname)}catch(e){}mapLink(h[1])}}};
 if(window.iabOn)window.iabGo=linkGo;else linkGo();
+if(upOn&&st==='title'&&!window.iabOn)upBack();
 requestAnimationFrame(loop);
 }
 </script>
