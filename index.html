@@ -515,7 +515,7 @@ const npG=q=>q.it.reduce((a,i)=>a+i.got,0);
 function npStep(p){const q=L.np;if(!q||L.sec||p.dead)return;const Q=NPQ[lvl],x=p.x+p.w/2;
   if(!q.m){if(x>q.a-120){q.m=1;q.t=1;sfx.appear()}return}q.t++;
   for(const i of q.it)if(!i.got&&ovl(p,i)){i.got=1;const g=npG(q);score+=150;sfx.gem();buzz(20);txt(i.x,i.y-6,Q.e+' '+num(g)+'/'+num(3)+(g===3?' · ودّها حق '+Q.n:''))}
-  if(!q.d&&npG(q)===3&&Math.abs(x-q.z)<70){q.d=1;q.dt=1;const nw=!((prof.np|0)>>lvl&1),g=nw?40:10;score+=nw?1500:300;sfx.clear();buzz(50);for(let i=0;i<8;i++)parts.push({k:'p',x:q.z,y:12*T-50,vx:(i-3.5)*.7,vy:-1.5-Math.random(),t:34});
+  if(!q.d&&npG(q)===3&&Math.abs(x-q.z)<70){q.d=1;q.dt=1;const nw=!((prof.np|0)>>lvl&1),g=nw?40:10;score+=nw?1500:300;sfx.clear();buzz(50);for(let i=0;i<8;i++)parts.push({k:'p',x:q.z,y:12*T-50,vx:(i-3.5)*1.1,vy:-1.5-Math.random(),t:18});
     if(!player){banner('🤝 ساعدت '+Q.n+'!','+'+num(1500)+' نقطة',200);return}
     const t0=prof.tg|0;prof.tg=t0+g;if(nw)prof.np=(prof.np|0)|1<<lvl;const nu=CHARS.find(c=>c.g>t0&&c.g<=prof.tg&&!(prof.un||[]).includes(c.k)),lu=plOf(prof.tg)>plOf(t0),all=nw&&npC()===NPN;if(all)prof.ow=owOk(prof.ow+'K');saveProf();patchSave();hc='';
     banner(all?'🤝 ساعدت كل أهل ظفار! فتحت أثر القلوب':'🤝 ساعدت '+Q.n+'! +'+num(g)+' لبانة',all?'تلقاه في الملابس، قسم الإنجازات ❤️':nu?'فتحت '+nu.n+' '+nu.e:lu?'وصلت لفل '+num(plOf(prof.tg))+' ⭐':nw?'ساعدت '+num(npC())+' من '+num(NPN)+' من أهل ظفار':'شكرًا مرة ثانية!',230)}if(q.dt)q.dt++}
@@ -1747,7 +1747,7 @@ function draw(){
   wfD(cm);if(L.sw)seaFront(cm);bossBar(cm);if(lv.bag&&P&&!P.dead)bagUI(P);
   if(P&&P.say)bubble(P);
   c.textAlign='center';c.font='700 16px Cairo,sans-serif';
-  for(const q of parts){if(q.k==='s'){const a=1-q.t/110;c.globalAlpha=Math.min(0.5,q.t/60*0.5);c.fillStyle='#e9e4dc';c.beginPath();c.arc(q.x+Math.sin(q.t*0.12)*4,q.y,4+a*10,0,7);c.fill();c.globalAlpha=1;continue}if(q.k==='d'){c.fillStyle='#b9552f';c.fillRect(q.x-5,q.y-5,10,10)}else if(q.k==='g')gemAt(q.x,q.y,0);else if(q.k==='p'){const a=18-q.t;c.globalAlpha=q.t/18*0.8;c.fillStyle='#fff';c.beginPath();c.arc(q.x+q.vx*a,q.y+a*0.3,3+a*0.35,0,7);c.fill();c.globalAlpha=1}else{c.globalAlpha=Math.min(1,q.t/20);c.lineWidth=3;c.strokeStyle='#3b1f12';c.strokeText(q.s,q.x+12,q.y);c.fillStyle='#fff6e6';c.fillText(q.s,q.x+12,q.y);c.globalAlpha=1}}
+  for(const q of parts){if(q.k==='s'){const a=1-q.t/110;c.globalAlpha=Math.min(0.5,q.t/60*0.5);c.fillStyle='#e9e4dc';c.beginPath();c.arc(q.x+Math.sin(q.t*0.12)*4,q.y,4+a*10,0,7);c.fill();c.globalAlpha=1;continue}if(q.k==='d'){c.fillStyle='#b9552f';c.fillRect(q.x-5,q.y-5,10,10)}else if(q.k==='g')gemAt(q.x,q.y,0);else if(q.k==='p'){const a=Math.max(0,18-q.t);c.globalAlpha=Math.min(1,q.t/18)*0.8;c.fillStyle='#fff';c.beginPath();c.arc(q.x+q.vx*a,q.y+a*0.3,3+a*0.35,0,7);c.fill();c.globalAlpha=1}else{c.globalAlpha=Math.min(1,q.t/20);c.lineWidth=3;c.strokeStyle='#3b1f12';c.strokeText(q.s,q.x+12,q.y);c.fillStyle='#fff6e6';c.fillText(q.s,q.x+12,q.y);c.globalAlpha=1}}
   if(st==='edit')edD(cm);
   c.restore();
   if(secF>0&&st!=='edit'){c.fillStyle='rgba(12,8,14,'+Math.min(1,secF/18)+')';c.fillRect(0,0,VW,VH)}
@@ -1795,7 +1795,7 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
 // تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
-const VER=1798839687;
+const VER=1798840564;
 let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
 function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
   fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
@@ -2023,7 +2023,7 @@ function edD(cm){const w=L.w;c.fillStyle='rgba(20,10,5,.28)';for(const[a,b]of[[0
   const bw=VW*0.4,x0=cm+VW*0.3,f=bw/(w*T);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x0,2*T+5,bw,6);c.fillStyle='#ffd27a';c.fillRect(x0+cm*f,2*T+5,VW*f,6)}
 
 let last=performance.now(),acc=0;
-function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){stepX();acc-=1000/60}draw();requestAnimationFrame(loop)}
+function loop(t){acc+=Math.min(100,t-last);last=t;requestAnimationFrame(loop);/* خطأ في إطار واحد ما يوقف اللعبة */try{while(acc>=1000/60){acc-=1000/60;stepX()}draw()}catch(e){for(let i=0;i<40;i++)c.restore();console.error(e)}}
 startLevel(0);
 showTitle();
 const linkGo=()=>{const q=/[?&]r=(\d{4})(?!\d)/.exec(location.search);if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}raceJoin(q[1])}
