@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ثعلوب ظفار</title>
 <link rel="stylesheet" href="fonts.css">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2313,7 +2313,7 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
 // تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
-const VER=1798916305;
+const VER=1798918521;
 let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
 function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
   fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
