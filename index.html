@@ -611,7 +611,7 @@ function pwStep(p){if(kkNew&&player&&!race&&!cust&&!ban&&st==='play'&&!p.dead&&t
   if(pwOn(p,'s')&&Math.abs(p.vx)>4.5&&fr%3===0)parts.push({k:'p',x:p.x+p.w/2-p.dir*14,y:p.y+p.h-4-Math.random()*16,vx:-p.dir*0.6,vy:0,t:14})}
 // هدية ليلة ٢٠٢٧ ثلاث قطع مع بعض: اللي عنده الأثر ترجع له البدلة والصاروخ لو ضاعوا بسبب نسخة قديمة
 function profFix(){prof.kk=kkFix(prof.kk);{const w=kkOw(),o=String(prof.ow||'');kkNew=[...w].filter(k=>!o.includes(k)).join('')||kkNew;prof.hm=hmStr(hmFix(prof.hm));prof.np=Math.max(0,prof.np|0);prof.ow=o+w+(npC()===NPN?'K':'')}prof.ow=owOk(String(prof.ow||'')+(String(prof.ow||'').includes('j')?'pv':''));const l=lookOk(prof);Object.assign(prof,l);delete prof.cr;for(const c of['of','tr','pt'])if(!has(prof[c]))prof[c]='';prof.xs=[...prof.xs].filter(has).join('');if(!has('c'))prof.cm=prof.cw=0;prof.rw=Math.max(0,prof.rw|0);prof.sr=prof.sr|0;prof.kk=kkFix(prof.kk);prof.gd=Math.max(0,prof.gd|0);prof.gs=Math.max(0,Math.min(7,prof.gs|0));prof.dm=dmFix(prof.dm)}
-const lkSave=()=>({gd:prof.gd|0,gs:prof.gs|0,ow:prof.ow,of:prof.of,tr:prof.tr,pt:prof.pt,xs:prof.xs,cm:prof.cm,cw:prof.cw,rw:prof.rw,sr:prof.sr|0,np:prof.np|0,kk:kkFix(prof.kk),...(prof.hm?{hm:prof.hm}:{}),...(prof.bg?{bg:prof.bg|0||1}:{}),...(prof.ng?{ng:1}:{}),...(prof.gx?{gx:prof.gx|0}:{}),...(prof.dm?{dm:prof.dm}:{})});
+const lkSave=()=>({gd:prof.gd|0,gs:prof.gs|0,ow:prof.ow,of:prof.of,tr:prof.tr,pt:prof.pt,xs:prof.xs,cm:prof.cm,cw:prof.cw,rw:prof.rw,sr:prof.sr|0,np:prof.np|0,kk:kkFix(prof.kk),...(prof.hm?{hm:prof.hm}:{}),...(prof.bg?{bg:prof.bg|0||1}:{}),...(prof.ng?{ng:1}:{}),...(prof.lt?{lt:prof.lt}:{}),...(prof.gx?{gx:prof.gx|0}:{}),...(prof.dm?{dm:prof.dm}:{})});
 function earn(k){if(!player||has(k))return;prof.ow=owOk(prof.ow+k);saveProf();patchSave();if(P)txt(P.x-10,P.y-64,'فتحت '+itm(k).n+'! ادخل الملابس');sfx.up()}
 let shopFrom='',shopAsk='',shopT=0;
 const TABS=[['ثعلوب','_kdzahb'],['ثعلوبة','ABCDEF'],['مناسبات','mwn'],['إنجازات','GHJKgexqpvj'],['إضافات','srtyolu'],['ألوان','c']];
@@ -619,11 +619,12 @@ function shop(){if(!player)return;shopFrom=st;shopAsk='';shopT=0;st='shop';ov.hi
 function shopUI(m){const tb=$('svt');tb.textContent='';TABS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.className=i===shopT?'on':'';b.addEventListener('click',()=>{shopT=i;shopAsk='';shopUI()});tb.appendChild(b)});
   $('svp').textContent=m||(shopT===3?'هذي ما تنشرى، لازم تكسبها!':shopT===2?'ملابس تنفتح في موسمها فقط، واللي تشتريه يبقى لك. معك '+num(purse())+' لبانة.':'معك '+num(purse())+' لبانة.');
   const g=$('svg');g.textContent='';for(const k of TABS[shopT][1])card1(g,k);if(shopT===5&&has('c'))for(const[c,n,P1]of[['cm','لون المصر',MCOL],['cw','لون الوزار',WCOL]]){const d=document.createElement('div');d.className='sw';d.appendChild(document.createTextNode(n));
-    P1.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n+' '+num(i+1));b.style.background=q?'linear-gradient(135deg,'+q[0]+' 50%,'+q[1]+' 50%)':'#fffaf0';b.textContent=q?'':'الأصلي';b.className=prof[c]===i?'on':'';b.addEventListener('click',()=>{prof[c]=i;if(!'zahb'.includes(prof.of||'-')&&has('z'))prof.of='z';keep();shopUI('zahb'.includes(prof.of||'-')?'':'الألوان تظهر على ملابس المصر والوزار.')});d.appendChild(b)});g.appendChild(d)}}
+    P1.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n+' '+num(i+1));b.style.background=q?'linear-gradient(135deg,'+q[0]+' 50%,'+q[1]+' 50%)':'#fffaf0';b.textContent=q?'':'الأصلي';b.className=prof[c]===i?'on':'';b.addEventListener('click',()=>{prof[c]=i;if(!'zahb'.includes(prof.of||'-')&&has('z'))prof.of='z';ltN();keep();shopUI('zahb'.includes(prof.of||'-')?'':'الألوان تظهر على ملابس المصر والوزار.')});d.appendChild(b)});g.appendChild(d)}}
 function card1(g,k){const q=k==='_'?{k:'',c:'of',n:'بدون ملابس'}:k==='q'?{k:'q',n:'تاج السباق'}:itm(k),crown=k==='q',own=crown?(prof.rw|0)>=10:has(q.k),on=crown?own:q.c==='xs'?prof.xs.includes(q.k):q.c==='cl'?own:prof[q.c]===q.k;
   const b=document.createElement('button'),v=document.createElement('canvas'),t=document.createElement('small');b.type='button';v.width=228;v.height=140;itemPic(v,q);b.appendChild(v);b.appendChild(document.createTextNode(q.n));
   t.textContent=crown?(own?'✓ فوق اسمك':'🔒 '+num(prof.rw|0)+'/'+num(10)+' سباقات'):on?(q.c==='cl'?'✓ مفتوحة':'✓ لابسه'):own?(q.c==='of'?'البس':'شغّله'):q.np?'🔒 ساعدت '+num(npC())+'/'+num(NPN):q.kc?'🔒 '+num(kkT())+'/'+num(q.kc)+' كعكة':q.e?'🔒 '+q.e:q.s&&!inSeason(q.k)?'🔒 '+q.s:shopAsk===q.k?'اضغط للتأكيد':(purse()<q.g?'🔒 ':'')+num(q.g)+' لبانة';
   b.appendChild(t);b.className=on?'on':q.k&&shopAsk===q.k?'ask':'';b.addEventListener('click',()=>{initAudio();shopTap(q,own,on)});g.appendChild(b)}
+const ltN=()=>{prof.lt=Math.max((prof.lt|0)+1,Math.floor(Date.now()/1000))},lkE=v=>!['of','tr','pt','xs'].some(k=>v&&v[k]);
 const keep=()=>{saveProf();patchSave();hc=''};
 function shopTap(q,own,on){let m='';if(q.k==='q'){shopUI(own?'مبروك! التاج يظهر جنب اسمك.':'افز بـ '+num(10)+' سباقات مع أصدقائك عشان تكسب التاج.');return}
   if(!own){shopAsk=shopAsk===q.k?shopAsk:'';if(q.e){sfx.bump();shopUI('عشان تكسب '+q.n+': '+q.e+'.'+(q.kc?' معك '+num(kkT())+'. ارجع للمراحل من الخريطة واجمع الناقص!':''));return}if(q.s&&!inSeason(q.k)){sfx.bump();shopUI(q.n+': '+q.s+'.');return}
@@ -634,7 +635,7 @@ function shopTap(q,own,on){let m='';if(q.k==='q'){shopUI(own?'مبروك! الت
   if(q.c==='of'){prof.of=q.k;if(q.k&&prof.ch!=='f'&&prof.ch!=='w'){ch('f');m=(m?m+' ':'')+'رجعناك للثعلب لأن الملابس له.'}}
   else if(q.c==='tr'||q.c==='pt')prof[q.c]=on?'':q.k;
   else if(q.c==='xs'){prof.xs=on?prof.xs.replace(q.k,''):prof.xs+q.k;const w=q.k==='l'?'c':'t';if(!on){if(hasC(chOf(w)))ch(w);else m=(m?m+' ':'')+'يظهر لما تفتح شخصية '+chOf(w).n+'.'}}
-  keep();shopUI(m)}
+  ltN();keep();shopUI(m)}
 function withC(x,l,ch,fn){const o=c,ol=LK,pl=player,oc=prof.ch;c=x;LK=l;player='x';prof.ch=ch;c.save();try{fn()}finally{c.restore();c=o;LK=ol;player=pl;prof.ch=oc}}
 const POSE=o=>Object.assign({x:-11,y:-28,w:22,h:28,vx:0,vy:0,dir:1,on:true,inv:0,pow:0,spin:0,dead:0},o);
 function itemPic(v,q){const x=v.getContext('2d');x.fillStyle='#a9def3';x.fillRect(0,0,228,140);x.fillStyle='#f6e2ae';x.fillRect(0,118,228,22);x.translate(112,126);x.scale(2.4,2.4);
@@ -723,7 +724,7 @@ function startWithName(){if(checking)return;const n=(pname.value||'').trim().rep
   try{fetch(SB+'/rest/v1/rpc/login',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:n,p_pin:pp})}).then(r=>r.ok?r.json():'offline').then(r=>{if(!fin){fin=true;clearTimeout(to);done(r)}}).catch(()=>{if(!fin){fin=true;clearTimeout(to);done('offline')}})}catch(e){fin=true;clearTimeout(to);done('offline')}}
 const rank=v=>v&&typeof v==='object'?(v.lvl|0)*2+(v.cp?1:0)+Math.min(v.score|0,9e6)/1e7:-1;
 function enterName(n,pp,r,cs){
-  offG=r==='offline';player=n;pin=pp;setPin(n,pp);{const had=loadProf();if(cs&&typeof cs==='object'){if((cs.tg|0)>prof.tg)prof.tg=cs.tg|0;if(!had&&cs.ch&&chOf(cs.ch).k===cs.ch)prof.ch=cs.ch;prof.ow=owOk(prof.ow+owOk(cs.ow));prof.rw=Math.max(prof.rw|0,cs.rw|0);prof.sr=(prof.sr|0)|(cs.sr|0);prof.np=(prof.np|0)|(cs.np|0);prof.hm=hmOr(prof.hm,cs.hm);prof.kk=kkOr(prof.kk,cs.kk);if(cs.bg)prof.bg=Math.max(prof.bg|0,cs.bg|0,1);if(cs.ng)prof.ng=1;if(cs.gx)prof.gx=(prof.gx|0)|(cs.gx|0);{const m=dmFix(prof.dm),v=dmFix(cs.dm);prof.dm=[m[0],Math.max(m[1],v[1]),Math.max(m[2],v[2]),Math.max(m[3],v[3]),m[4]|v[4]]}if((cs.gd|0)>(prof.gd|0)){prof.gd=cs.gd|0;prof.gs=cs.gs|0}if(!had)Object.assign(prof,lookOk(cs));profFix()}if(!hasC(chOf(prof.ch)))prof.ch='f';saveProf();chLabel()}addPlayer(n);pname.blur();ppin.blur();if(tops()[n]){dirty=true;setTimeout(pushScore,500)}
+  offG=r==='offline';player=n;pin=pp;setPin(n,pp);{const had=loadProf();if(cs&&typeof cs==='object'){if((cs.tg|0)>prof.tg)prof.tg=cs.tg|0;if(!had&&cs.ch&&chOf(cs.ch).k===cs.ch)prof.ch=cs.ch;prof.ow=owOk(prof.ow+owOk(cs.ow));prof.rw=Math.max(prof.rw|0,cs.rw|0);prof.sr=(prof.sr|0)|(cs.sr|0);prof.np=(prof.np|0)|(cs.np|0);prof.hm=hmOr(prof.hm,cs.hm);prof.kk=kkOr(prof.kk,cs.kk);if(cs.bg)prof.bg=Math.max(prof.bg|0,cs.bg|0,1);if(cs.ng)prof.ng=1;if(cs.gx)prof.gx=(prof.gx|0)|(cs.gx|0);{const m=dmFix(prof.dm),v=dmFix(cs.dm);prof.dm=[m[0],Math.max(m[1],v[1]),Math.max(m[2],v[2]),Math.max(m[3],v[3]),m[4]|v[4]]}if((cs.gd|0)>(prof.gd|0)){prof.gd=cs.gd|0;prof.gs=cs.gs|0}if(!had||(cs.lt|0)>0&&(cs.lt|0)>=(prof.lt|0)||!cs.lt&&!prof.lt&&lkE(prof)&&!lkE(cs)){Object.assign(prof,lookOk(cs));if(cs.lt)prof.lt=cs.lt|0;if(cs.ch&&chOf(cs.ch).k===cs.ch)prof.ch=cs.ch}profFix()}if(!hasC(chOf(prof.ch)))prof.ch='f';saveProf();chLabel()}addPlayer(n);pname.blur();ppin.blur();if(tops()[n]){dirty=true;setTimeout(pushScore,500)}
   try{const old=localStorage.getItem('luban-save');if(old&&!localStorage.getItem(sk()))localStorage.setItem(sk(),old);localStorage.removeItem('luban-save')}catch(e){}
   try{const lv=JSON.parse(localStorage.getItem(sk()));if(cs&&rank(cs)>rank(lv))localStorage.setItem(sk(),JSON.stringify(cs));else if(lv&&r!=='offline'&&rank(lv)>rank(cs)){sdirty=true;setTimeout(pushSave,700)}}catch(e){}
   {const v=loadSave();if(v){if(v.lvl>=10)prof.ow=owOk(prof.ow+'g');if(v.lvl>=12)prof.ow=owOk(prof.ow+'e');saveProf();if((v.ow||'')!==prof.ow||(v.rw|0)!==prof.rw)patchSave()}}
@@ -1118,7 +1119,7 @@ setInterval(mtick,90);document.addEventListener('click',()=>initAudio());
 function saveAudio(){try{localStorage.setItem('luban-audio',JSON.stringify({m:musMode,s:sfxOff}))}catch(e){}}
 function audioLabels(){$('mus').textContent='الموسيقى: '+(musMode?'تعمل':'مطفأة');$('snd').textContent='المؤثرات: '+(sfxOff?'مطفأة':'تعمل')}
 $('chr').addEventListener('click',()=>{initAudio();const b=$('chr');if(!player){b.textContent='اكتب اسمك أولًا';clearTimeout(chT);chT=setTimeout(chLabel,2200);return}
-  const i=CHARS.findIndex(q=>q.k===prof.ch);for(let d=1;d<=CHARS.length;d++){const q=CHARS[(i+d)%CHARS.length];if(hasC(q)){if(q.k===prof.ch)break;prof.ch=q.k;saveProf();patchSave();const t=topC||(topC=tops());if(t[player]){t[player].ch=q.k;try{localStorage.setItem('luban-top',JSON.stringify(t))}catch(e){}}chLabel();return}}
+  const i=CHARS.findIndex(q=>q.k===prof.ch);for(let d=1;d<=CHARS.length;d++){const q=CHARS[(i+d)%CHARS.length];if(hasC(q)){if(q.k===prof.ch)break;prof.ch=q.k;ltN();saveProf();patchSave();const t=topC||(topC=tops());if(t[player]){t[player].ch=q.k;try{localStorage.setItem('luban-top',JSON.stringify(t))}catch(e){}}chLabel();return}}
   const nx=CHARS.find(q=>!hasC(q));b.textContent=nx?'🔒 '+nx.e+' '+nx.n+': '+num(prof.tg)+'/'+num(nx.g)+' لبانة':'كل الشخصيات مفتوحة';clearTimeout(chT);chT=setTimeout(chLabel,2600)});
 $('mus').addEventListener('click',()=>{initAudio();musMode=musMode?0:1;mstep=0;nextT=0;saveAudio();audioLabels()});
 audioLabels();
@@ -2299,7 +2300,7 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
 // تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
-const VER=1798914675;
+const VER=1798915643;
 let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
 function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
   fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
@@ -2342,6 +2343,7 @@ function rTick(){const r=race,n=Date.now();
   if(n-(r.hb||0)>20000){r.hb=n;if(r.ws&&r.ws.readyState===1)try{r.ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:'h'}))}catch(e){}}
   if(n-r.rx>45000||(!r.ok&&n-r.rx>9000)){rConn();return}
   if(!r.ok){if((r.ph==='claim'||r.ph==='join')&&n-r.since>9000)$('rvp').textContent='ما قدرنا نتصل. تأكد من الإنترنت، ونحاول مرة ثانية…';return}
+  if(n-(r.tk||n)>3000)r.wk=n;r.tk=n;if(r.ph==='run'&&r.ft===null&&r.op&&r.ok&&n-Math.max(r.seen,r.t0,r.wk||0,r.oa||0)>15000){rLeft(1);return}
   if(r.op)vTick(n);
   if(r.ph==='claim'){if(n-r.oa>900){r.ph='wait';if(!r.rnd)rLobby()}return}
   if(r.op)frTick();if(r.lb)frCallT(n);
@@ -2373,12 +2375,15 @@ function rGot(m){const r=race,n=Date.now();if(!m||typeof m.i!=='string'||m.i===r
   if(r.fl&&(m.k==='mic'||m.k==='a'))return;if(m.k==='mic'){vPeer(m);return}
   if(m.k==='a'){rlGot(m);return}
   if(m.k==='sdp'){vSdp(m);return}
-  if(m.k==='bye'){r.gone=1;vStop();if(r.ph==='end'||r.ph==='re'||r.ph==='go')rEndUI();else if(st==='play')txt(P.x,P.y-50,(r.rnd?'خصمك':'صديقك')+' طلع من السباق');return}
+  if(m.k==='bye'){if(r.ph==='run'&&r.ft===null){rLeft();return}r.gone=1;vStop();if(r.ph==='end'||r.ph==='re'||r.ph==='go')rEndUI();else if(st==='play')txt(P.x,P.y-50,(r.rnd?'خصمك':'صديقك')+' طلع من السباق');return}
   if(r.ph==='go'){if(m.rd===r.rd&&(m.k==='ok'||m.k==='p'))rStart();return}
   if(m.k==='re'){if(m.rd===r.rd){r.pre=1;if(r.ph==='re'&&r.host)rGoNew();else if(r.ph==='end')rEndUI()}return}
   if(m.rd!==r.rd)return;
   if(m.k==='p'&&Array.isArray(m.s)&&m.s.length===8&&m.s.every(Number.isFinite)){const s=m.s;if(!r.g)r.g={x:s[0],y:s[1]};Object.assign(r.g,{tx:s[0],ty:s[1],vx:Math.max(-8,Math.min(8,s[2])),dir:s[3]<0?-1:1,gr:s[4]<0?-1:1,on:!!s[5],dead:s[6]?1:0,rd:s[7]?1:0,pt:0})}
   else if(m.k==='fin'&&Number.isFinite(m.t)&&m.t>0){const f=r.pft===null;r.pft=m.t;if(f&&(r.ph==='run'||r.ph==='end'))rEnd()}}
+// واحد طلع (أو انقطع ١٥ ثانية): السباق يوقف عند الثاني، ونقاطه اللي جمعها تنحسب
+function rLeft(cut){const r=race;if(!r||r.ph!=='run')return;r.cut=cut?1:0;r.gone=1;vStop();for(const k in K)K[k]=0;touch.l=touch.r=touch.j=0;rBank();r.ph='end';st='race';sfx.clear();buzz(50);rEndUI()}
+addEventListener('pagehide',()=>{if(race&&race.op)rSend({k:'bye'})});
 function rVer(){raceClose();rshow('نسختين مختلفتين','واحد منكم عنده نسخة قديمة من اللعبة. حدّثوا الصفحة عند الاثنين وجربوا مرة ثانية.',{b:[['حدّث الصفحة',()=>location.reload()],['رجوع',raceMenu,1]]})}
 // سجل السباقات: المرحلة واسم اللاعبين فقط، مرة واحدة لكل سباق، ومن جهاز صاحب الرمز
 function rLog(r){if(!r.host||r.lg)return;r.lg=1;try{fetch(SB+'/rest/v1/rpc/log_race',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_lvl:rLv+1,p_a:r.n,p_b:r.op?r.op.n:null,p_rnd:!!r.rnd&&!r.fr})}).catch(()=>{})}catch(e){}}
@@ -2393,7 +2398,7 @@ function rBank(){const r=race;if(!r||r.bk===r.rd||cust)return;r.bk=r.rd;r.bp=0;c
 function rEnd(){rBank();const r=race,a=r.ft,b=r.pft,w=b===null||(a!==null&&(a<b||(a===b&&r.id<r.op.id)));const ch=r.res[r.rd]!==w;r.res[r.rd]=w;if(ch)rkSend(r,w);if(ch&&player&&!r.gone){const o=prof.rw|0;prof.rw=Math.max(0,o+(w?1:r.wd===r.rd?-1:0));if(w)r.wd=r.rd;if(prof.rw!==o)keep();r.lk=myLook();r.nc=o<10&&prof.rw>=10}r.ph=r.ph==='re'?'re':'end';st='race';if(ch){if(w)sfx.pow();else sfx.hurt();buzz(w?90:40)}rEndUI()}
 const secs=t=>num(Math.round(t/100)/10)+' ثانية';
 function rEndUI(){const r=race,w=r.res[r.rd],v=Object.values(r.res),mine=v.filter(Boolean).length;st='race';
-  if(w===undefined){rshow('سباق مع صديق',r.op.n+' طلع من السباق.',{b:[['رجوع',raceExit]]});return}
+  if(w===undefined){rshow(r.cut?'انقطع الاتصال 📡':'طلع من السباق 🚪',r.op.n+(r.cut?' انقطع عنه النت، فوقف السباق.':' طلع، فوقف السباق.')+(r.bp?'\n⭐ +'+num(r.bp)+' نقطة انضافت لسكورك، وصار '+num(r.bt):''),{b:[...(r.rnd?[['🎲 خصم ثاني',raceRand]]:[]),[gst?'ارجع لمرحلتي':'رجوع',raceExit,1]]});return}
   let t=(w?'سبقت '+r.op.n+' ووقتك '+secs(r.ft):r.op.n+' وصل قبلك'+(r.pft?' في '+secs(r.pft):''))+'.\nالنتيجة: انت '+num(mine)+' · '+r.op.n+' '+num(v.length-mine);
   if(r.bp)t+='\n⭐ +'+num(r.bp)+' نقطة انضافت لسكورك، وصار '+num(r.bt);
   if(r.gone){rshow(w?'فزت! 🏆':'سبقك هالمرة 😅',t+'\nصديقك طلع من السباق.',{b:[['رجوع',raceExit]]});return}
@@ -2704,6 +2709,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;if(qP){if(e.code==='Escape')qP
 let last=performance.now(),acc=0;
 function loop(t){acc+=Math.min(100,t-last);last=t;requestAnimationFrame(loop);/* خطأ في إطار واحد ما يوقف اللعبة */try{while(acc>=1000/60){acc-=1000/60;stepX()}draw()}catch(e){for(let i=0;i<40;i++)c.restore();console.error(e)}}
 startLevel(0);
+if(player&&(pins()[player]||'').length===4){loadProf();chLabel();hc=''}
 showTitle();
 const linkGo=()=>{const q=/[?&]r=(\d{4})(?!\d)/.exec(location.search);if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}signIn(()=>raceJoin(q[1]))}
  else{const h=/^#m=([\w.-]+)/.exec(location.hash);if(h){try{history.replaceState(null,'',location.pathname)}catch(e){}mapLink(h[1])}}};
