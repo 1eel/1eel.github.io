@@ -717,7 +717,7 @@ function gift(){const i=giftI();st='gift';ov.hidden=true;$('gv').hidden=false;gi
 $('gvb').addEventListener('click',()=>{initAudio();if(!giftOk()){$('gv').hidden=true;home(player,1);return}
   const i=giftI(),a=prof.tg|0,b=a+GIFT[i],l=plOf(b);prof.tg=b;prof.gd=gDay();prof.gs=i+1;saveProf();patchSave();setTimeout(pushSave,100);sfx.pow();buzz(40);let t='أخذت '+num(GIFT[i])+' لبانة! المجموع '+num(b)+'.\n';const nu=CHARS.find(q=>q.g>a&&q.g<=b&&!(prof.un||[]).includes(q.k));
   t+=nu?'🎉 فتحت شخصية: '+nu.n+' '+nu.e:l>plOf(a)?'⭐ مبروك! وصلت لفل '+num(l)+' · '+lvT(l):i===6?'كملت الأسبوع كامل! وباكر نبدأ من جديد.':'تعال باكر وتاخذ '+num(GIFT[i+1])+' لبانة.';giftUI(i,1,t)});
-function home(n,stay){vz=null;home0(n,stay);$('ovbq').hidden=!(player==='بوالعز'&&(st==='choose'||st==='finished'));{const w=dcW();$('ovb10').textContent='🏠 بيتي'+(w&&dcS()!==w?' 🆕':'')}hvGet();rkL='';if(st==='choose'||st==='finished'){rkSee();if(Date.now()-rkA>8000){rkA=Date.now();loadNetTop()}}}
+function home(n,stay){vz=null;home0(n,stay);$('ovbq').hidden=!(['بوالعز','محمد الزيدي','محمد -الزيدي'].includes(player)&&(st==='choose'||st==='finished'));{const w=dcW();$('ovb10').textContent='🏠 بيتي'+(w&&dcS()!==w?' 🆕':'')}hvGet();rkL='';if(st==='choose'||st==='finished'){rkSee();if(Date.now()-rkA>8000){rkA=Date.now();loadNetTop()}}}
 function home0(n,stay){hc='';const v=loadSave();if(v&&giftOk()){gift();return}
   if(v&&v.lvl>=LV.length){st='finished';show('أهلًا '+n,'أنهيت كل المراحل بمجموع '+num(v.score|0)+' نقطة! تقدّمك محفوظ، وأول ما تنضاف مرحلة جديدة بتكمل منها مباشرة.'+lvLine(),'العب من البداية للمتعة');ovB3.hidden=ovB4.hidden=ovB5.hidden=$('ovb9').hidden=$('ovb7').hidden=$('ovb8').hidden=$('ovb10').hidden=false;backB('رجوع')}
   else if(v&&(v.lvl>0||v.cp)){st='choose';show('أهلًا '+n,'وصلت إلى المرحلة '+num(v.lvl+1)+': '+LV[v.lvl].n+(v.cp?'، بعد استراحة الشاي':'')+'. تابع من حيث توقفت، أو ابدأ من جديد.'+lvLine(),'تابع: '+LV[v.lvl].n,'ابدأ من جديد');ovB3.hidden=ovB4.hidden=ovB5.hidden=$('ovb9').hidden=$('ovb7').hidden=$('ovb8').hidden=$('ovb10').hidden=false;backB('رجوع')}
@@ -2097,7 +2097,7 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
 // تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
-const VER=1798898276;
+const VER=1798898706;
 let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
 function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
   fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
