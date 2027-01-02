@@ -2245,7 +2245,7 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
 // تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
-const VER=1798913190;
+const VER=1798913226;
 let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
 function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
   fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
@@ -2330,11 +2330,15 @@ function raceStep(){const r=race;if(st==='count'){const k=Math.ceil((r.t0-Date.n
   const g=r.g;if(g&&g.tx!==undefined){if(!g.dead&&g.pt++<30)g.tx+=g.vx;if(Math.abs(g.tx-g.x)>300){g.x=g.tx;g.y=g.ty}g.x+=(g.tx-g.x)*0.25;g.y+=(g.ty-g.y)*0.25}}
 function raceFin(){const r=race;if(r.ft!==null)return;dismount();r.ft=Math.max(1,Date.now()-r.t0);st='race';sfx.clear();rSend({k:'fin',rd:r.rd,t:r.ft});r.at=Date.now();if(r.pft!==null||r.gone){rEnd();return}
   st='dance';r.d0=fr;const d=r.rd;setTimeout(()=>{if(race===r&&r.rd===d&&r.ph==='run')rEnd()},2600)}
-function rEnd(){const r=race,a=r.ft,b=r.pft,w=b===null||(a!==null&&(a<b||(a===b&&r.id<r.op.id)));const ch=r.res[r.rd]!==w;r.res[r.rd]=w;if(ch)rkSend(r,w);if(ch&&player&&!r.gone){const o=prof.rw|0;prof.rw=Math.max(0,o+(w?1:r.wd===r.rd?-1:0));if(w)r.wd=r.rd;if(prof.rw!==o)keep();r.lk=myLook();r.nc=o<10&&prof.rw>=10}r.ph=r.ph==='re'?'re':'end';st='race';if(ch){if(w)sfx.pow();else sfx.hurt();buzz(w?90:40)}rEndUI()}
+// نقاط السباق تنضاف لسكور اللاعب الكامل، مرة وحدة لكل سباق
+function rBank(){const r=race;if(!r||r.bk===r.rd||cust)return;r.bk=r.rd;r.bp=0;const n=Math.max(0,Math.floor(score)||0);if(!player||!n)return;const t=topC||(topC=tops()),q=t[player]||{s:0,l:1};let v=null;try{v=JSON.parse(localStorage.getItem(sk()))}catch(e){}
+  const z=Math.max(q.s|0,v&&v.score|0)+n;t[player]={...q,s:z,ch:prof.ch};dirty=true;try{localStorage.setItem('luban-top',JSON.stringify(t));if(v){v.score=(v.score|0)+n;localStorage.setItem(sk(),JSON.stringify(v));sdirty=true}}catch(e){}if(gst&&!gst.keepFin)gst.score+=n;r.bp=n;r.bt=z;pushScore();pushSave()}
+function rEnd(){rBank();const r=race,a=r.ft,b=r.pft,w=b===null||(a!==null&&(a<b||(a===b&&r.id<r.op.id)));const ch=r.res[r.rd]!==w;r.res[r.rd]=w;if(ch)rkSend(r,w);if(ch&&player&&!r.gone){const o=prof.rw|0;prof.rw=Math.max(0,o+(w?1:r.wd===r.rd?-1:0));if(w)r.wd=r.rd;if(prof.rw!==o)keep();r.lk=myLook();r.nc=o<10&&prof.rw>=10}r.ph=r.ph==='re'?'re':'end';st='race';if(ch){if(w)sfx.pow();else sfx.hurt();buzz(w?90:40)}rEndUI()}
 const secs=t=>num(Math.round(t/100)/10)+' ثانية';
 function rEndUI(){const r=race,w=r.res[r.rd],v=Object.values(r.res),mine=v.filter(Boolean).length;st='race';
   if(w===undefined){rshow('سباق مع صديق',r.op.n+' طلع من السباق.',{b:[['رجوع',raceExit]]});return}
   let t=(w?'سبقت '+r.op.n+' ووقتك '+secs(r.ft):r.op.n+' وصل قبلك'+(r.pft?' في '+secs(r.pft):''))+'.\nالنتيجة: انت '+num(mine)+' · '+r.op.n+' '+num(v.length-mine);
+  if(r.bp)t+='\n⭐ +'+num(r.bp)+' نقطة انضافت لسكورك، وصار '+num(r.bt);
   if(r.gone){rshow(w?'فزت! 🏆':'سبقك هالمرة 😅',t+'\nصديقك طلع من السباق.',{b:[['رجوع',raceExit]]});return}
   if(w&&r.nc)t+='\n👑 كسبت تاج السباق!';else if(r.pre)t+='\n'+r.op.n+' يبي سباق ثاني!';else if(r.host)t+='\nتقدر تختار مرحلة ثانية للسباق الجاي.';
   rshow(w?'فزت! 🏆':'سبقك هالمرة 😅',t,{levels:r.host,b:[['سباق ثاني',()=>{if(race!==r)return;r.ph='re';r.at=0;rSend({k:'re',rd:r.rd});if(r.host&&r.pre){rGoNew();return}rshow('سباق ثاني','ننتظر موافقة '+r.op.n+'…',{b:[['خروج',raceExit,1]]})}],...(w&&player?[['📸 صورة الفوز',()=>photo(r.op.n),1]]:[]),['خروج',raceExit,1]]})}
