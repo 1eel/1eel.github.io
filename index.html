@@ -671,7 +671,7 @@ function enterName(n,pp,r,cs){
   {const v=loadSave();if(v){if(v.lvl>=10)prof.ow=owOk(prof.ow+'g');if(v.lvl>=12)prof.ow=owOk(prof.ow+'e');saveProf();if((v.ow||'')!==prof.ow||(v.rw|0)!==prof.rw)patchSave()}}
   // هدية نقاط من صاحب اللعبة، مرة واحدة (العلامة bg تنحفظ مع تقدم اللاعب)
   try{if(n==='محمد الزيدي'&&r!=='offline'&&!prof.bg){const g=loadSave();if(g){const b=100000;prof.bg=1;saveProf();g.score=(g.score|0)+b;g.bg=1;localStorage.setItem(sk(),JSON.stringify(g));const t=tops(),o=t[n]||{s:0,l:1};t[n]={...o,s:Math.max(g.score,o.s?o.s+b:0),l:Math.max(o.l,g.lvl+1>LV.length?LV.length:g.lvl+1),ch:prof.ch};localStorage.setItem('luban-top',JSON.stringify(t));topC=null;dirty=sdirty=true;setTimeout(()=>{pushScore();pushSave()},700)}}}catch(e){}
-  try{if(n==='محمد الزيدي'&&r!=='offline'&&(prof.bg===1||prof.bg===2)){const g=loadSave();if(g){prof.bg=3;prof.tg=(prof.tg|0)+3000;localStorage.setItem('luban-msg:'+n,'1');if(g.lvl<LV.length){g.lvl=LV.length;g.cp=false;g.score=Math.max(g.score|0,898125);g.lives=Math.max(g.lives|0,3)}g.bg=3;g.tg=prof.tg;localStorage.setItem(sk(),JSON.stringify(g));saveProf();patchSave();setTimeout(pushSave,700)}}}catch(e){}
+  try{if(n==='محمد الزيدي'&&r!=='offline'&&prof.bg>0&&prof.bg<4){const g=loadSave();if(g){if(prof.bg<3)prof.tg=(prof.tg|0)+3000;prof.bg=4;localStorage.setItem('luban-msg:'+n,'1');if(g.lvl<LV.length){g.lvl=LV.length;g.cp=false;g.score=Math.max(g.score|0,898125);g.lives=Math.max(g.lives|0,3)}g.bg=4;g.tg=prof.tg;localStorage.setItem(sk(),JSON.stringify(g));saveProf();patchSave();setTimeout(pushSave,700)}}}catch(e){}
   // صاحب اللعبة: لبان لترتيب بيته، كل دفعة مرة وحدة (bg = عدد الدفعات اللي نزلت)
   try{const G={'بوالعز':[1500,3000,15000,0,1000],'عزوز':[5000,5000]}[n];if(G&&r!=='offline'&&loadSave()){const k=prof.bg|0;if(k<G.length){prof.bg=G.length;prof.tg=(prof.tg|0)+G.slice(k).reduce((a,b)=>a+b,0);saveProf();patchSave();setTimeout(pushSave,700)}}}catch(e){}
   // هدية من صاحب اللعبة: تخطي المرحلة ٩ مرة واحدة
@@ -681,8 +681,9 @@ function enterName(n,pp,r,cs){
   try{if(['بوالعز','🎀','عوشه','حوراء'].includes(n.replace(/[ \uFE0F]/g,''))&&r!=='offline'&&!localStorage.getItem('luban-skip9:'+n)){const g=loadSave();if(g&&g.lvl===8){g.lvl=9;g.cp=false;localStorage.setItem(sk(),JSON.stringify(g));localStorage.setItem('luban-skip9:'+n,'1');sdirty=true;setTimeout(pushSave,700)}}}catch(e){}
   if(!offQ)home(n);ownMsg()}
 // رسالة خاصة من صاحب اللعبة للاعب واحد، تبقى لين يضغط الزر
-function ownMsg(){try{$('om').hidden=!(player&&localStorage.getItem('luban-msg:'+player));lbT($('om'))}catch(e){}}
-$('omx').addEventListener('click',()=>{initAudio();try{localStorage.removeItem('luban-msg:'+player)}catch(e){}$('om').hidden=true;sfx.pow()});
+const omX=()=>player==='محمد -الزيدي';
+function ownMsg(){try{if(omX()&&!(loadSave()||{}).lvl){const q=$('om').querySelectorAll('h2,p');q[0].textContent='هذا حسابك الثاني 🦊';q[1].textContent='حسابك اللي فيه كل مراحلك ونقاطك وهديتك اسمه «محمد الزيدي» بدون شرطة. ادخل به وبتلقى كل شي!';q[2].hidden=true;$('omx').textContent='ادخل بحسابي الأساسي';$('om').hidden=false;return}$('om').hidden=!(player&&localStorage.getItem('luban-msg:'+player));lbT($('om'))}catch(e){}}
+$('omx').addEventListener('click',()=>{initAudio();try{if(omX()){localStorage.setItem('luban-last','محمد الزيدي')}localStorage.removeItem('luban-msg:'+player)}catch(e){}$('om').hidden=true;if(omX()){location.reload();return}sfx.pow()});
 // مهام اليوم: ثلاث مهام تتغير كل يوم بتوقيت عُمان، نفسها للكل، وجائزة إضافية إذا خلصها كلها
 const DMG=[30,45,60,40,50,35,70],DMK=[10,8,12,15,10,14,20],DMC=[['خلّص أي مرحلة',1],['خلّص مرحلة بدون ما تموت',1,1],['خلّص مرحلتين',2]],DMR=[30,30,40,100];
 const dmL=()=>{const d=gDay(),q=DMC[d%3];return[{e:'💧',t:'اجمع '+num(DMG[d%7])+' لبانة',n:DMG[d%7]},{e:'👊',t:'اهزم '+num(DMK[d%7])+' من الأعداء',n:DMK[d%7]},{e:'🏁',t:q[0],n:q[1],x:q[2]}]};
@@ -2048,7 +2049,7 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
 // تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
-const VER=1798890080;
+const VER=1798890304;
 let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
 function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
   fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
