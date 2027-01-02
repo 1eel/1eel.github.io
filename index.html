@@ -444,7 +444,7 @@ function startLevel(n){const np0=cpOn&&n===lvl&&L&&!L.sec?L.np:null;lvl=n;if(n==
 
 // audio
 let ac;
-function initAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+function initAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{})}
 function tone(f1,f2,d,type='square',v=0.05){if(!ac||sfxOff)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.02)}
 const seq=(fs,gap,d)=>fs.forEach((f,i)=>setTimeout(()=>tone(f,f*1.01,d,'triangle',0.06),i*gap));
 const sfx={shot:()=>tone(880,170,.11,'square',.045),jump:()=>tone(300,640,.15),jump2:()=>tone(480,1100,.16,'triangle',.06),gem:()=>tone(990,1480,.09,'triangle',.05),stomp:()=>tone(220,70,.12),bump:()=>tone(150,90,.08),brk:()=>tone(420,50,.2,'sawtooth',.04),appear:()=>tone(300,900,.3,'triangle'),pow:()=>seq([523,659,784,1046],70,.1),hurt:()=>tone(520,120,.3,'sawtooth',.04),die:()=>tone(620,60,.7,'triangle',.08),clear:()=>seq([523,659,784,1046,1318],110,.14),up:()=>seq([660,880,1320],80,.1)};
@@ -2245,7 +2245,7 @@ function ntTick(){const n=Date.now(),b=$('nt');if(!b.hidden){if(n-ntS>15000||rac
   if(ntQ&&st==='play'&&player&&!race&&!cust&&P&&!P.dead&&$('inv').hidden&&$('gd').hidden&&!(nyT!==null&&nyT>-20&&nyT<40)&&n<Date.parse(ntQ.until)){ntS=n;$('ntt').textContent=String(ntQ.t||'').slice(0,60);$('ntp').textContent=String(ntQ.p||'').slice(0,120);b.hidden=false;sfx.up();buzz(40);try{localStorage.setItem('luban-nt',ntQ.id)}catch(e){}ntQ=null}}
 setInterval(ntTick,1000);
 // تحديث تلقائي: نفحص v.json كل دقيقتين، وإذا فيه نسخة أجد نحدّث بين المراحل أو في الرئيسية فقط، ونرجّع اللاعب لمكانه
-const VER=1798910364;
+const VER=1798913190;
 let upV=0,upA=0,upB=false,upG=false;const upOn=location.hostname==='1eel.github.io'&&location.pathname==='/',upTry=()=>{try{return JSON.parse(sessionStorage.getItem('luban-upt'))||{}}catch(e){return{v:1e12,n:9}}};
 function upChk(){const n=Date.now();if(!upOn||upB||upV||document.hidden||n-upA<20000)return;upA=n;upB=true;
   fetch('/v.json?t='+n,{cache:'no-store'}).then(q=>q.ok?q.json():null).then(d=>{const v=d&&d.v|0,t=upTry();if(!(v>VER)||t.v===v&&t.n>1)return;return fetch('/',{cache:'reload'}).then(q=>q.ok?q.text():'').then(h=>{if(h.includes('const VER='+v+';')&&h.trimEnd().endsWith('</html>'))upV=v})}).catch(()=>{}).finally(()=>{upB=false})}
@@ -2354,11 +2354,11 @@ function raceUI(){const r=race;if(r.ph!=='run'||!P)return;const w=Math.min(250,V
   c.restore()}
 // صوت بين المتسابقين (WebRTC مباشر بين الجهازين، يبدأ فقط إذا وافق الاثنين)
 const micB=$('mic'),vid=()=>Math.random().toString(36).slice(2,9);
-function vUI(){const r=race;if(!r||!r.op||r.gone||r.fl){micB.hidden=true;return}const on=r.v1,o=r.vx&&!r.v1?'':r.v2,t=r.vm&&Date.now()<r.vmT?r.vm:r.vc||(r.rl&&r.ky&&on&&o)?'🎤 متصل · اضغط للإيقاف':on&&o?'🎤 جارٍ الاتصال…':on?'🎤 ننتظر '+r.op.n+' يضغط المايك':o?'🎤 '+r.op.n+' يبي يكلمك، اضغط':'🎤 كلّم '+r.op.n;
+function vUI(){const r=race;if(!r||!r.op||r.gone||r.fl){micB.hidden=true;return}const on=r.v1,o=r.vx&&!r.v1?'':r.v2,t=r.vm&&Date.now()<r.vmT?r.vm:!r.vc&&r.rl&&r.ky&&on&&o&&Date.now()-(r.rxT||0)<1500?'🔊 '+r.op.n+' يتكلم':!r.vc&&r.rl&&r.ky&&on&&o&&Date.now()-(r.txT||0)<1500?'🎤 صوتك طالع ✅':r.vc||(r.rl&&r.ky&&on&&o)?'🎤 متصل · اضغط للإيقاف':on&&o?'🎤 جارٍ الاتصال…':on?'🎤 ننتظر '+r.op.n+' يضغط المايك':o?'🎤 '+r.op.n+' يبي يكلمك، اضغط':'🎤 كلّم '+r.op.n;
   if(micB.textContent!==t)micB.textContent=t;micB.className=r.vc||(r.rl&&r.ky&&on&&o)?'on':o&&!on?'ask':'';micB.hidden=false}
 function vMsg(t){const r=race;if(r){r.vm=t;r.vmT=Date.now()+6000;vUI()}}
 function vPc(){const r=race;if(!r)return;if(r.pc){r.pc.onconnectionstatechange=r.pc.ontrack=null;try{r.pc.close()}catch(e){}}r.pc=null;r.vq='';r.sd=null;r.vc=0;r.vt=0;$('vo').srcObject=null}
-function vStop(){const r=race;if(!r)return;vPc();rlStop();r.kp=r.ky=null;if(r.ms){for(const t of r.ms.getTracks())t.stop();r.ms=null}r.v1='';r.vg=0}
+function vStop(){const r=race;if(!r)return;vPc();rlStop();r.kp=r.ky=null;if(r.ms){for(const t of r.ms.getTracks())t.stop();r.ms=null}if(r.ac){r.ac.close().catch(()=>{});r.ac=null}r.rb=0;r.v1='';r.vg=0}
 function vOff(t){vStop();rSend({k:'mic',v:''});if(t)vMsg(t);else vUI()}
 async function vOn(){const r=race;if(!r||r.vg)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){vMsg('افتح اللعبة من سفاري أو كروم عشان يشتغل الصوت');return}
   r.vg=1;let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){if(race===r){r.vg=0;vMsg('اسمح للمايكروفون من إعدادات المتصفح')}return}
@@ -2367,6 +2367,9 @@ async function vOn(){const r=race;if(!r||r.vg)return;if(!navigator.mediaDevices|
   r.vg=0;r.ms=ms;r.v1=vid();r.kp=kp;r.pb=pb;vKey();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});r.vm='';r.va=0;vUI();vTick(Date.now())}
 micB.addEventListener('click',()=>{initAudio();if(!race)return;const r=race;if(r.v1){if(r.rnd)r.vx=1;vOff();return}if(r.rnd&&!vWarn){vWarn=1;r.vm='⚠️ شخص ما تعرفه: لا تقول رقمك ولا مكانك. اضغط مرة ثانية للموافقة';r.vmT=Date.now()+9000;vUI();return}r.vx=0;vOn()});
 let vWarn=0;
+// الآيفون يوقف الصوت بعد مكالمة أو خروج من الصفحة: أي لمسة ترجعه
+function vWake(){const r=race;if(!r||!r.v1)return;initAudio();if(r.ac&&r.ac.state!=='running')r.ac.resume().catch(()=>{});const a=$('vo');if(a.srcObject&&a.paused){const p=a.play();if(p)p.catch(()=>{})}}
+document.addEventListener('pointerdown',vWake,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vWake()});
 // بلاغ على خصم عشوائي: يقفل المايك، ويوصل لصاحب اللعبة، وما يتقابلون مرة ثانية
 const flg=$('flg'),blkL=()=>{try{const a=JSON.parse(localStorage.getItem('luban-blk'));return Array.isArray(a)?a:[]}catch(e){return[]}},blkd=n=>typeof n==='string'&&blkL().includes(cleanN(n));
 function flgUI(){const r=race,h=!r||!r.rnd||!r.op||!['run','end'].includes(r.ph);if(!h){const n=Date.now(),t=r.fl?(n<r.flT?(r.fl===2?'✅ وصل البلاغ وانقفل المايك':'🔇 انقفل المايك، وما بتتقابلون مرة ثانية'):''):n<(r.fq||0)?'🚩 تبلّغ عن '+r.op.n+'؟ اضغط مرة ثانية':'🚩 بلّغ';if(flg.textContent!==t)flg.textContent=t;flg.className=!r.fl&&n<(r.fq||0)?'ask':'';flg.hidden=!t}else flg.hidden=true}
@@ -2376,6 +2379,9 @@ flg.addEventListener('click',()=>{const r=race,n=Date.now();if(!r||!r.rnd||!r.op
   try{fetch(SB+'/rest/v1/rpc/report_player',{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_by:r.n,p_who:w,p_lvl:rLv+1})}).then(q=>{if(q.ok){r.fl=2;r.flT=Date.now()+5000}}).catch(()=>{})}catch(e){}flgUI()});
 function vPeer(m){const r=race,v=typeof m.v==='string'?m.v.slice(0,12):'';if(v===r.v2)return;const had=r.v2;r.v2=v;r.v2p=typeof m.p==='string'?m.p.slice(0,120):'';if(r.pc)vPc();rlStop();r.ky=null;vKey();if(had&&!v&&r.v1)vMsg('🎤 '+r.op.n+' سكّر المايك');if(!had&&v&&!r.v1&&!r.vx)sfx.up();r.va=0;vUI()}
 function vTick(n){const r=race;vUI();if(!r.v1)return;
+  {const k=r.ms&&r.ms.getAudioTracks()[0];if(k&&k.readyState==='ended'){vOff('🎤 المايك انقطع، اضغطه مرة ثانية');return}}
+  // المايك متصل بس ما يلقط شي: نعيد تشغيله بروحه مرة، وبعدها ننبّه
+  if(r.rl&&!document.hidden&&n-Math.max(r.cz||0,r.ct||0)>4000){if(!r.rb){r.rb=1;try{r.ac=new(window.AudioContext||window.webkitAudioContext)();r.ac.resume().catch(()=>{})}catch(e){r.ac=null}rlStop();rlStart()}else{r.ct=n+12000;vMsg('🎤 المايك ما يلقط صوتك. سكّر المكالمة أو السماعة، وبعدها سكّر المايك وافتحه')}}
   if(!r.vc&&n-(r.va||0)>(r.rl?6000:1800)){r.va=n;rSend({k:'mic',v:r.v1,p:r.pb});if(r.sd&&r.host&&!r.rl)rSend(r.sd)}
   if(!r.v2||r.vc)return;if(!r.vt)r.vt=n;if(!r.rl&&r.ky&&(r.rnd||n-r.vt>5000))rlStart();if(!r.ky&&n-r.vt>20000){vOff('حدّثوا الصفحة عند الاثنين وجربوا المايك');return}
   if(r.host&&!r.rnd&&!r.pc&&!r.rl)vMake(r.v1+'|'+r.v2,null)}
@@ -2395,16 +2401,16 @@ function adStep(q,n){const st=AST[q.i];let d=st>>3;if(n&4)d+=st;if(n&2)d+=st>>1;
 function adEnc(a,q,sq){const o=new Uint8Array(5+a.length/2);o[0]=sq&255;o[1]=sq>>8&255;o[2]=q.p&255;o[3]=q.p>>8&255;o[4]=q.i;for(let k=0;k<a.length;k++){const st=AST[q.i];let e=Math.max(-32768,Math.min(32767,Math.round(a[k]*32767)))-q.p,n=0;if(e<0){n=8;e=-e}if(e>=st){n|=4;e-=st}if(e>=st>>1){n|=2;e-=st>>1}if(e>=st>>2)n|=1;adStep(q,n);o[5+(k>>1)]|=k&1?n<<4:n}return o}
 function adDec(u){const q={p:(u[2]|u[3]<<8)<<16>>16,i:Math.min(88,u[4])},o=new Float32Array((u.length-5)*2);for(let k=0;k<o.length;k++)o[k]=adStep(q,k&1?u[5+(k>>1)]>>4:u[5+(k>>1)]&15)/32768;return o}
 async function vKey(){const r=race;if(!r||!r.kp||!r.v2p||!r.v2)return;const kp=r.kp,vp=r.v2p;try{const k=await crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',ub64(vp),{name:'ECDH',namedCurve:'P-256'},false,[])},kp.privateKey,{name:'AES-GCM',length:128},false,['encrypt','decrypt']);if(race===r&&r.kp===kp&&r.v2p===vp){r.ky=k;r.ls2=-1;r.pt=0}}catch(e){}}
-function rlStart(){const r=race;if(!r||r.rl||!r.ms||!ac)return;vPc();r.rl=1;r.pt=0;if(ac.state!=='running')ac.resume().catch(()=>{});
-  try{const src=ac.createMediaStreamSource(r.ms),sp=ac.createScriptProcessor(4096,1,1),z=ac.createGain(),q={p:0,i:0},rt=12000/ac.sampleRate;z.gain.value=0;let buf=new Float32Array(RLN),bn=0,ph=0,sum=0,cnt=0,sq=0,hang=0;
-    sp.onaudioprocess=e=>{if(race!==r||!r.rl)return;const x=e.inputBuffer.getChannelData(0);for(let i=0;i<x.length;i++){sum+=x[i];cnt++;ph+=rt;if(ph>=1){ph-=1;buf[bn++]=sum/cnt;sum=cnt=0;if(bn===RLN){let en=0;for(const v of buf)en+=v*v;if(Math.sqrt(en/RLN)>0.006)hang=3;if(hang>0){hang--;rlSend(adEnc(buf,q,sq=(sq+1)%65536))}bn=0}}}};
-    src.connect(sp);sp.connect(z);z.connect(ac.destination);r.rn=[src,sp,z]}catch(e){}vUI()}
+function rlStart(){const r=race;if(!r||r.rl||!r.ms||!ac)return;vPc();r.rl=1;r.pt=0;r.ct=Date.now();const vx=r.ac||ac;if(ac.state!=='running')ac.resume().catch(()=>{});
+  try{const src=vx.createMediaStreamSource(r.ms),sp=vx.createScriptProcessor(4096,1,1),z=vx.createGain(),q={p:0,i:0},rt=12000/vx.sampleRate;z.gain.value=0;let buf=new Float32Array(RLN),bn=0,ph=0,sum=0,cnt=0,hang=0;
+    sp.onaudioprocess=e=>{if(race!==r||!r.rl)return;const x=e.inputBuffer.getChannelData(0);for(let i=0;i<x.length;i+=16)if(x[i]){r.cz=Date.now();break}for(let i=0;i<x.length;i++){sum+=x[i];cnt++;ph+=rt;if(ph>=1){ph-=1;buf[bn++]=sum/cnt;sum=cnt=0;if(bn===RLN){let en=0;for(const v of buf)en+=v*v;if(Math.sqrt(en/RLN)>0.003)hang=3;if(hang>0){hang--;rlSend(adEnc(buf,q,r.sq=((r.sq||0)+1)%65536))}bn=0}}}};
+    src.connect(sp);sp.connect(z);z.connect(vx.destination);r.rn=[src,sp,z]}catch(e){}vUI()}
 function rlStop(){const r=race;if(!r)return;r.rl=0;for(const x of r.rn||[])try{x.disconnect()}catch(e){}r.rn=null}
-async function rlSend(u){const r=race;if(!r||!r.ky)return;const iv=crypto.getRandomValues(new Uint8Array(12));try{const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},r.ky,u)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);if(race===r&&r.rl)rSend({k:'a',d:b64(o)})}catch(e){}}
+async function rlSend(u){const r=race;if(!r||!r.ky)return;const iv=crypto.getRandomValues(new Uint8Array(12));try{const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},r.ky,u)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);if(race===r&&r.rl){rSend({k:'a',d:b64(o)});r.txT=Date.now()}}catch(e){}}
 async function rlGot(m){const r=race;if(!r.v1||!r.ky||!ac||r.vc||typeof m.d!=='string'||m.d.length>4000)return;if(!r.rl)rlStart();
   let a;try{const u=ub64(m.d),p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},r.ky,u.subarray(12)));if(race!==r||!r.rl||p.length!==5+RLN/2)return;const sq=p[0]|p[1]<<8;if(r.ls2>=0&&((sq-r.ls2)&65535)>32768)return;r.ls2=sq;a=adDec(p)}catch(e){return}
   const t=ac.currentTime;if(!(r.pt>t+0.02))r.pt=t+0.18;if(r.pt>t+1)return;const b=ac.createBuffer(1,a.length*2,24000),o=b.getChannelData(0);for(let k=0;k<a.length;k++){const n=k+1<a.length?a[k+1]:a[k];o[k*2]=a[k];o[k*2+1]=(a[k]+n)/2}
-  const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.5;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start(r.pt);r.pt+=b.duration;r.rcv=(r.rcv||0)+1}
+  const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.5;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start(r.pt);r.pt+=b.duration;r.rcv=(r.rcv||0)+1;r.rxT=Date.now()}
 let rHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)rHid=Date.now();else if(race&&(Date.now()-rHid>3000||!race.ok))rConn()});
 rcode.addEventListener('input',()=>{const v=toEn(rcode.value||'');if(v!==rcode.value)rcode.value=v});
 
